@@ -84,9 +84,9 @@
     other: { name: 'Something else', page: '', customer: ['Fencing, roofing, mounting a TV and other jobs around the home'], notIncluded: ANYTHING_ELSE, goodToKnow: REPAIR_GTK }
   };
 
-  /* Default cleaning kit: bleach-free, so every "No bleach" job is covered */
+  /* Default cleaning kit. Bleach is used unless the customer says "No bleach", so the kit also carries bleach-free cleaners */
   const KIT = [
-    { group: 'Cleaners', items: ['Bleach-free all-purpose cleaner', 'Unscented (fragrance-free) all-purpose cleaner, for allergy jobs', 'Glass and mirror cleaner, ammonia-free', 'Bleach-free bathroom cleaner and descaler', 'Bleach-free toilet cleaner', 'Kitchen degreaser', 'Oven cleaner (Deep and Move-out only)', 'Floor cleaner safe for tile', 'Dish soap', 'White vinegar', 'Baking soda'] },
+    { group: 'Cleaners', items: ['All-purpose cleaner', 'Unscented (fragrance-free) all-purpose cleaner, for allergy jobs', 'Glass and mirror cleaner, ammonia-free', 'Bathroom cleaner and descaler', 'Toilet cleaner', 'Bleach-free bathroom and toilet cleaner, for "No bleach" jobs', 'Kitchen degreaser', 'Oven cleaner (Deep and Move-out only)', 'Floor cleaner safe for tile', 'Dish soap', 'White vinegar', 'Baking soda'] },
     { group: 'Cloths and brushes', items: ['Microfibre cloths, colour-coded: blue for glass, green for the kitchen, red for toilets, yellow for everything else', 'Non-scratch scrub pads', 'Grout brush', 'Toilet brush (never used anywhere else)', 'Extendable duster'] },
     { group: 'Floors', items: ['Mop and bucket', 'Broom and dustpan', 'Vacuum, if you have one'] },
     { group: 'Safety and extras', items: ['Rubber gloves', 'Masks', 'Spray bottles, each labelled with what is inside', 'Bin liners'] }
