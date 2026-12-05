@@ -361,12 +361,28 @@ const mode = () => picked('mode') || 'quote';
 const isQuote = () => mode() === 'quote';
 
 /* Same line parser as 246 Dispatch: "Key: value" per line, first one wins */
+/* The client booking form uses friendlier labels. Map them to the booking keys. */
+const ALIASES = { 'whatsapp number': 'Phone', 'whatsapp': 'Phone', 'phone number': 'Phone', 'please note': 'Care notes',
+  'preferred day and time': 'Preferred', 'preferred date and time': 'Preferred', 'anything else': 'Notes', 'own cleaning products': 'Own products' };
+/* No job ref (client form, not the website)? Make one from today's date and the customer's initials, so dispatch and the invoice maker agree. */
+function formRef(name) {
+  const now = new Date(), pad = n => String(n).padStart(2, '0');
+  const ini = name.split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).filter(c => /[A-Z]/.test(c));
+  const tag = ini.length > 1 ? ini[0] + ini[ini.length - 1] : ((ini[0] || 'X') + 'X');
+  return '246-' + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + tag;
+}
 function parse(text) {
   const out = {};
   text.split(/\r?\n/).forEach(line => {
     const m = line.match(/^\s*([A-Za-z][A-Za-z \-\/]+?):\s*(.+)$/);
-    if (m && !(m[1].trim() in out)) out[m[1].trim()] = m[2].trim();
+    if (!m) return;
+    const key = ALIASES[m[1].trim().toLowerCase()] || m[1].trim();
+    if (key !== 'Own products' && /^(none|nil|n\/?a|no|-)\.?$/i.test(m[2].trim())) return; // blank answers on the client form
+    if (!(key in out)) out[key] = m[2].trim();
   });
+  // "Own cleaning products: Yes / No" from the client form
+  if (!out['Products'] && out['Own products']) out['Products'] = /^\s*y/i.test(out['Own products']) ? "Customer's own" : 'Bring ours';
+  if (!out['Job ref'] && out['Name']) { out['Job ref'] = formRef(out['Name']); out.__madeRef = true; }
   return out;
 }
 
@@ -568,6 +584,9 @@ function prefill() {
     pick('jobType', 'cleaning');
     $('productsTier').value = /move/.test(svc) ? 'moveout' : /deep/.test(svc) ? 'deep' : 'standard';
   } else if (/paint|plumb|electric|til(e|ing)|carpent|build|handyman|repair/.test(svc)) pick('jobType', 'trades');
+  // Cleaning products from the booking: "Products: Bring ours" (website) or "Own cleaning products: No" (client form)
+  if (f['Products']) { pick('products', /bring/i.test(f['Products']) ? 'ours' : 'own'); filled.push('products'); }
+  if (f.__madeRef) filled.push('job ref made from today’s date and their initials');
   applyJob();
   $('pasteNote').textContent = filled.length ? 'Filled in: ' + filled.join(', ') + '. Check them below.' : 'No booking lines found. Check you pasted the whole message.';
   render();
