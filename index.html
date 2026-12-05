@@ -1695,7 +1695,7 @@ const SOURCE = (() => {
 })();
 document.querySelectorAll('[data-wa]').forEach(a => { if (SOURCE !== 'direct') a.href += encodeURIComponent(' (Found you: ' + SOURCE + ')'); });
 const JOBLOG_URL = 'https://script.google.com/macros/s/AKfycbw5_xl9yI3Q2l4Ee71CpM4-N70tumBtamzFS7KRdpNx_m2LDRGWIpgIu-NKjifEkU9-/exec'; // Google Apps Script web app URL for the job log sheet. Empty = off.
-const BOOKING_URL = 'https://calendar.app.google/vW3JYb3f8cHmpu4CA'; // paste the Google Calendar booking page link here, e.g. https://calendar.app.google/xxxx
+const BOOKING_URL = ''; // OFF since 2026-12-05: the free Google booking page is being used for applicant interviews. Site-visit link was https://calendar.app.google/vW3JYb3f8cHmpu4CA
 
 function tomorrow() {
   const d = new Date();
