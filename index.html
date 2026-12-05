@@ -1050,10 +1050,10 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
       <p class="tier-note" id="tierNote"></p>
     </fieldset>
     <fieldset class="group" data-for="cleaning">
-      <legend class="label">Cleaning products</legend>
+      <legend class="label">I will supply my own cleaning products</legend>
       <div class="chips" style="margin-top:9px">
-        <label class="chip"><input type="radio" name="products" value="own" checked><span>Use my products</span></label>
-        <label class="chip"><input type="radio" name="products" value="ours"><span id="productsOursLbl">Bring yours (+$25)</span></label>
+        <label class="chip"><input type="radio" name="products" value="own" checked><span>Yes</span></label>
+        <label class="chip"><input type="radio" name="products" value="ours"><span id="productsOursLbl">No (+$25)</span></label>
       </div>
       <p class="tier-note" id="productsNote">Rather we didn't use bleach, or need unscented products? Tick it when you book.</p>
     </fieldset>
@@ -1821,7 +1821,7 @@ function renderIncluded(s) {
   $('inclTitle').textContent = title;
   box.hidden = false;
   const fee = SCOPE.FEES.productsPrice[s.tier];
-  if (fee) $('productsOursLbl').textContent = 'Bring yours (+$' + fee + ')';
+  if (fee) $('productsOursLbl').textContent = 'No (+$' + fee + ')';
 }
 function bookingMessage(d) {
   const s = state, e = estimate(s), meta = SERVICES[s.service], truck = s.service === 'truck';
