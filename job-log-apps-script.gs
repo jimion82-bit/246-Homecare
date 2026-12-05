@@ -1,8 +1,9 @@
 /**
- * 246 Home Care: job log (version 2)
+ * 246 Home Care: job log (version 3)
  * Jobs tab: every website booking.
  * Contractors tab: every "Work with 246 Home Care" sign-up.
- * Invoices tab: every invoice made in invoice.html.
+ * Quotes tab: every quote sent from invoice.html. Re-sending the same quote number updates its row.
+ * Invoices tab: every invoice made in invoice.html. An invoice made from a quote marks that quote "Accepted".
  * Review requests: set a job's Status to "Done" and a one-tap WhatsApp review link appears in that row.
  *
  * To update: paste this over the old code, Save, then Deploy > Manage deployments > pencil (Edit)
@@ -31,26 +32,64 @@ const TABS = {
     row: d => [new Date(), 'New', d.name, d.phone, d.parish, d.experience, d.work, d.days, d.transport, d.tools,
       d.police, d.notes, d.message]
   },
+  quote: {
+    name: 'Quotes',
+    headers: ['Date', 'Quote #', 'Job ref', 'Client', 'Phone', 'Address', 'Items', 'Total (BBD)', 'Deposit to book',
+      'Valid until', 'Status', 'Invoice #', 'Last sent'],
+    status: ['Sent', 'Accepted', 'Declined', 'Expired'],
+    statusCol: 11,
+    row: d => [d.date || new Date(), d.quote, d.ref, d.client, d.phone, d.address, d.items, num_(d.total),
+      num_(d.depToBook), d.valid || '', 'Sent', '', new Date()]
+  },
   invoice: {
     name: 'Invoices',
     headers: ['Date', 'Invoice #', 'Job ref', 'Client', 'Phone', 'Address', 'Items', 'Total (BBD)', 'Deposit received',
-      'Balance due', 'Status', 'Paid date'],
+      'Balance due', 'Status', 'Paid date', 'From quote'],
     status: ['Sent', 'Part paid', 'Paid', 'Cancelled'],
     statusCol: 11,
     row: d => [d.date || new Date(), d.invoice, d.ref, d.client, d.phone, d.address, d.items, num_(d.total),
-      num_(d.deposit), num_(d.balance), d.status || 'Sent', '']
+      num_(d.deposit), num_(d.balance), d.status || 'Sent', '', d.quote || '']
   }
 };
+
+// invoice.html asks this once to check the sheet understands quotes before it sends any
+function doGet() {
+  return ContentService.createTextOutput('246 job log v3 quotes');
+}
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     const d = JSON.parse(e.postData.contents || '{}');
-    const kind = TABS[d.type] ? d.type : 'booking';
+    const kind = d.type || 'booking';
+    if (!TABS[kind]) return ContentService.createTextOutput('ignored');   // unknown kinds are never misfiled
     const sheet = getSheet_(kind);
     const row = TABS[kind].row(d).map(v => (v instanceof Date || typeof v === 'number') ? v : clean_(v));
-    if (kind === 'invoice' && d.invoice && findRow_(sheet, 2, d.invoice)) return ContentService.createTextOutput('ok');
+
+    if (kind === 'quote') {
+      if (!d.quote) return ContentService.createTextOutput('ignored');
+      const at = findRow_(sheet, 2, d.quote);
+      if (at) {
+        // Re-sent (maybe with new prices): update the row, but keep its Status and Invoice #
+        const keep = sheet.getRange(at, 11, 1, 2).getValues()[0];
+        row[10] = keep[0] || 'Sent'; row[11] = keep[1];
+        sheet.getRange(at, 1, 1, row.length).setValues([row]);
+      } else sheet.appendRow(row);
+      return ContentService.createTextOutput('ok');
+    }
+
+    if (kind === 'invoice') {
+      if (d.invoice && findRow_(sheet, 2, d.invoice)) return ContentService.createTextOutput('ok');
+      sheet.appendRow(row);
+      // Made from a quote: mark the quote Accepted and link the invoice
+      if (d.quote) {
+        const qs = getSheet_('quote'), q = findRow_(qs, 2, d.quote);
+        if (q) qs.getRange(q, 11, 1, 2).setValues([['Accepted', d.invoice]]);
+      }
+      return ContentService.createTextOutput('ok');
+    }
+
     sheet.appendRow(row);
     return ContentService.createTextOutput('ok');
   } finally {
@@ -104,7 +143,7 @@ function getSheet_(kind) {
   let sheet = ss.getSheetByName(t.name);
   if (!sheet) sheet = ss.insertSheet(t.name);
   if (sheet.getLastRow() === 0) sheet.appendRow(t.headers);
-  // Keep headers up to date (adds new columns such as "Review request" to an existing tab)
+  // Keep headers up to date (adds new columns such as "From quote" to an existing tab)
   if (sheet.getLastColumn() < t.headers.length) sheet.getRange(1, 1, 1, t.headers.length).setValues([t.headers]);
   sheet.setFrozenRows(1);
   sheet.getRange(1, 1, 1, t.headers.length).setFontWeight('bold').setBackground('#00267F').setFontColor('#FFFFFF');
@@ -114,7 +153,7 @@ function getSheet_(kind) {
   return sheet;
 }
 
-// Run once: creates/updates all three tabs and installs the review-request trigger
+// Run once: creates/updates all four tabs and installs the review-request trigger
 function setup() {
   Object.keys(TABS).forEach(getSheet_);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
