@@ -255,7 +255,8 @@ function buildConfirm(f) {
   PUBLIC_KEYS.slice(1).forEach(k => { if (f[k]) lines.push(k + ': ' + f[k]); });
   lines.push('When: ' + (f['Preferred'] || 'see calendar booking for ' + ref));
   lines.push(...supplyLines());
-  lines.push('Checklist: ' + guideLink(f));
+  lines.push('Your checklist: ' + guideLink(f));
+  if (!guideLink(f).endsWith('#everyone')) lines.push('Rules for every job (read before you go): ' + GUIDE + '#everyone');
   lines.push('');
   if (f['Name']) lines.push('Customer: ' + f['Name']);
   if (f['Phone']) lines.push('Phone: ' + f['Phone']);
