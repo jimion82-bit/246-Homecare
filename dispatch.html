@@ -189,7 +189,7 @@ function build() {
   lines.push(payLine(f['Estimate']));
   if ($('withNotes').checked && f['Notes']) lines.push('Notes: ' + f['Notes']);
   lines.push('Checklist: ' + guideLink(f));
-  lines.push('', 'Want it? Message James privately: "I’ll take ' + ref + '". James confirms who gets it.');
+  lines.push('', 'Want it? Message your 246 Homecare representative privately: "I’ll take ' + ref + '". They confirm who gets it.');
   current.card = lines.join('\n');
   $('card').textContent = current.card;
   $('card').classList.remove('empty');
