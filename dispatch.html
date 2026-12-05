@@ -83,6 +83,11 @@ select { width: 100%; padding: 11px 12px; border: 2px solid var(--line); border-
       <div><label class="lbl" for="materials">Materials</label>
         <select id="materials"><option value="">Not set</option><option value="Customer buys (check the list on arrival)">Customer buys</option><option value="We supply (keep every receipt)">We supply</option></select></div>
     </div>
+    <div class="grid2">
+      <div><label class="lbl" for="travelFee">Travel / call-out fee (BBD)</label>
+        <input type="number" id="travelFee" min="0" step="5" placeholder="e.g. 40"></div>
+      <div><label class="check" style="margin-top:28px"><input type="checkbox" id="ownVehicle"> Worker drives own vehicle (gets the travel fee)</label></div>
+    </div>
     <label class="lbl" for="flags">Red flags you know about (optional)</label>
     <input type="text" id="flags" placeholder="e.g. Dog not friendly, keep gate shut">
     <p class="note">Care notes the customer ticked on the website are added automatically.</p>
@@ -113,6 +118,11 @@ select { width: 100%; padding: 11px 12px; border: 2px solid var(--line); border-
 <script>
 /* Contractor pay as a share of the lowest price in the customer estimate. Change this one number to change every job card. */
 const PAYOUT_SHARE = 0.65;
+/* Cleaning products: what the customer pays, and the worker's share when they bring the kit */
+const PRODUCTS_PRICE = { standard: 25, deep: 40, moveout: 40 };
+const PRODUCTS_TO_WORKER = 0.75;
+/* Share of the travel / call-out fee the worker gets when they drive their own vehicle */
+const TRAVEL_TO_WORKER = 1;
 
 // Lines from the booking that are safe to share with the whole group
 const PUBLIC_KEYS = ['Service', 'Type', 'Home', 'Bedrooms', 'Lot size', 'Surface area', 'Surfaces', 'Patio', 'Windows', 'Floors',
@@ -122,7 +132,7 @@ const PRIVATE_KEYS = ['Name', 'Phone', 'Address', 'Pickup address', 'Drop-off ad
 
 const $ = id => document.getElementById(id);
 const round5 = n => Math.round(n / 5) * 5;
-const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const money = n => '$' + (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: n % 1 ? 2 : 0 });
 
 function parse(text) {
   const out = {};
@@ -133,15 +143,41 @@ function parse(text) {
   return out;
 }
 
-function payLine(estimate) {
-  if (!estimate) return 'Pay: to be confirmed';
-  if (/call|walkthrough/i.test(estimate)) return 'Pay: agreed after the discovery call or walkthrough';
+/* Which clean the products fee is for */
+function cleanKey(f) {
+  const s = ((f['Clean type'] || '') + ' ' + (f['Service'] || '') + ' ' + (f['Type'] || '')).toLowerCase();
+  if (/move/.test(s)) return 'moveout';
+  if (/deep/.test(s)) return 'deep';
+  return 'standard';
+}
+/* Extra pay on top of the job: products when they bring the kit, travel when they drive */
+function payExtras(f) {
+  const out = [];
+  if ($('products').value === 'Bring ours') out.push([PRODUCTS_PRICE[cleanKey(f)] * PRODUCTS_TO_WORKER, 'products']);
+  const travel = Number($('travelFee').value) || 0;
+  if ($('ownVehicle').checked && travel > 0) out.push([travel * TRAVEL_TO_WORKER, 'travel']);
+  return out;
+}
+function payLine(estimate, f) {
+  const extras = payExtras(f || {});
+  const extraText = extras.map(([n, what]) => money(n) + ' ' + what).join(' + ');
+  const withExtras = t => extras.length ? t + ', plus ' + extraText : t;
+  if (!estimate) return withExtras('Pay: to be confirmed');
+  if (/call|walkthrough/i.test(estimate)) return withExtras('Pay: agreed after the discovery call or walkthrough');
   const nums = (estimate.match(/\$[\d,]+/g) || []).map(v => Number(v.replace(/[$,]/g, '')));
-  if (!nums.length) return 'Pay: to be confirmed';
+  if (!nums.length) return withExtras('Pay: to be confirmed');
   // Pay is a single figure: a share of the lowest price in the estimate
   const pay = round5(nums[0] * PAYOUT_SHARE);
   const per = /month/i.test(estimate) ? ' per month' : '';
-  return 'Pay: ' + money(pay) + per;
+  if (!extras.length) return 'Pay: ' + money(pay) + per;
+  const total = extras.reduce((t, [n]) => t + n, pay);
+  return 'Pay: ' + money(pay) + per + ' + ' + extraText + ' = ' + money(total);
+}
+/* Products choice from the booking message fills the dropdown */
+function productsFromBooking(f) {
+  const v = (f['Products'] || '').toLowerCase();
+  if (/bring/.test(v)) $('products').value = 'Bring ours';
+  else if (/own/.test(v)) $('products').value = "Customer's own (do not bring)";
 }
 
 /* Red flags: what the customer ticked on the website plus anything James adds */
@@ -186,7 +222,7 @@ function build() {
   if (f['Parish']) lines.push('Area: ' + f['Parish']);
   lines.push('When: ' + (f['Preferred'] || 'see calendar booking for ' + ref));
   lines.push(...supplyLines());
-  lines.push(payLine(f['Estimate']));
+  lines.push(payLine(f['Estimate'], f));
   if ($('withNotes').checked && f['Notes']) lines.push('Notes: ' + f['Notes']);
   lines.push('Checklist: ' + guideLink(f));
   lines.push('', 'Want it? Message your 246 Homecare representative privately: "I’ll take ' + ref + '". They confirm who gets it.');
@@ -225,7 +261,7 @@ function buildConfirm(f) {
   if (f['Phone']) lines.push('Phone: ' + f['Phone']);
   if (f['Parish']) lines.push('Parish: ' + f['Parish']);
   ['Address', 'Pickup address', 'Drop-off address', 'Notes'].forEach(k => { if (f[k]) lines.push(k + ': ' + f[k]); });
-  lines.push(payLine(f['Estimate']), '', 'Please message the customer today to confirm your arrival time, and send me before and after photos when you finish.');
+  lines.push(payLine(f['Estimate'], f), '', 'Please message the customer today to confirm your arrival time, and send me before and after photos when you finish.', '', 'Customers belong to 246 Home Care: no private arrangements. If they ask, send them to us.');
   current.confirm = lines.join('\n');
   $('confirm').textContent = current.confirm;
   $('confirm').classList.remove('empty');
@@ -239,9 +275,10 @@ async function copy(text, btn, label) {
   setTimeout(() => { btn.textContent = label; }, 2000);
 }
 
-$('paste').addEventListener('input', build);
+$('paste').addEventListener('input', () => { productsFromBooking(parse($('paste').value)); build(); });
 $('withNotes').addEventListener('change', build);
-['products', 'materials'].forEach(id => $(id).addEventListener('change', build));
+['products', 'materials', 'ownVehicle'].forEach(id => $(id).addEventListener('change', build));
+$('travelFee').addEventListener('input', build);
 $('flags').addEventListener('input', build);
 $('who').addEventListener('input', () => buildConfirm());
 $('copyCard').addEventListener('click', e => copy(current.card, e.currentTarget, 'Copy job card'));

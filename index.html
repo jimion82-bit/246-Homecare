@@ -346,6 +346,22 @@ input[type="range"]::-moz-range-thumb {
 .tier input:checked + .tier-card small { color: var(--ink); }
 .tier input:focus-visible + .tier-card { outline: 3px solid var(--coral); outline-offset: 2px; }
 .tier-note { font-size: 13.5px; color: var(--mist); min-height: 2.9em; }
+.incl { margin: 4px 0 2px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); }
+.incl summary { cursor: pointer; padding: 11px 14px; font-weight: 700; font-size: 14.5px; list-style: none; display: flex; justify-content: space-between; gap: 8px; }
+.incl summary::-webkit-details-marker { display: none; }
+.incl summary::after { content: "+"; font-weight: 800; color: var(--gold); }
+.incl[open] summary::after { content: "–"; }
+.incl-body { padding: 0 14px 12px; font-size: 13.5px; }
+.incl-body p { margin: 0 0 6px; color: var(--mist); }
+.incl-body h4 { margin: 10px 0 4px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
+.incl-body ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.incl-body li { padding-left: 20px; position: relative; }
+.incl-body ul.yes li::before { content: "✓"; position: absolute; left: 0; color: var(--gold); font-weight: 800; }
+.incl-body ul.no li { color: var(--mist); }
+.incl-body ul.no li::before { content: "✕"; position: absolute; left: 0; color: var(--mist); }
+.incl-body ul.gtk li::before { content: "•"; position: absolute; left: 4px; color: var(--gold); }
+.incl-body .up { margin-top: 8px; color: #fff; font-weight: 600; }
+.incl-body a { color: var(--gold); font-weight: 700; }
 [data-for][hidden] { display: none !important; }
 .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .svc { position: relative; display: block; cursor: pointer; }
@@ -1033,7 +1049,16 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
       </div>
       <p class="tier-note" id="tierNote"></p>
     </fieldset>
+    <fieldset class="group" data-for="cleaning">
+      <legend class="label">Cleaning products</legend>
+      <div class="chips" style="margin-top:9px">
+        <label class="chip"><input type="radio" name="products" value="own" checked><span>Use my products</span></label>
+        <label class="chip"><input type="radio" name="products" value="ours"><span id="productsOursLbl">Bring yours (+$25)</span></label>
+      </div>
+      <p class="tier-note" id="productsNote">Our kit is bleach-free, with unscented options for allergies.</p>
+    </fieldset>
 
+    <details class="incl" id="inclBox"><summary id="inclTitle">What's included</summary><div class="incl-body" id="inclBody"></div></details>
     <p class="step-head" id="step3"><b>3</b>Extras &amp; savings</p>
     <fieldset class="group" data-for="cleaning">
       <legend class="label">Make it even better</legend>
@@ -1233,6 +1258,7 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
   </div>
 </dialog>
 
+<script src="scope.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -1385,6 +1411,9 @@ function estimate(s) {
       if (s.recurring && recurringAllowed(s)) { low *= 1 - p.recurringDiscount; high *= 1 - p.recurringDiscount; rows.push(['Biweekly discount', '−10%']); }
       // Never below the 1-bedroom starting price
       if (low < tier.low) { low = tier.low; high = Math.max(high, tier.high); rows.push(['Minimum price', span(tier.low, tier.high)]); }
+      const prodFee = (window.SCOPE && SCOPE.FEES.productsPrice[s.tier]) || 0;
+      if (s.products === 'ours' && prodFee) { low += prodFee; high += prodFee; rows.push(['We bring the cleaning products', '+' + money(prodFee)]); }
+      details.push('Products: ' + (s.products === 'ours' ? 'Bring ours' : "Customer's own"));
       rows.push(['Rounded to the nearest $5', '']);
       return { low: roundTo5(low), high: roundTo5(high), rows, details, recurringApplies: s.recurring && recurringAllowed(s) };
     }
@@ -1485,7 +1514,7 @@ const state = {
   service: 'cleaning',
   sqft: 1500, floors: 1, beds: 3, baths: 2, tier: 'standard', windows: false, windowCount: 6, laundry: false, recurring: false,
   lot: 5000, area: 1000, surfaces: ['Driveway'], patio: 300, hours: 2, loads: 2, load: 'small', km: 10, helpers: 0,
-  pkg: 'villa', refreshClean: 'standard', lotBand: 'small',
+  pkg: 'villa', refreshClean: 'standard', lotBand: 'small', products: 'own',
   job: 'painting', otherJob: '', tradeJob: '', tileArea: 50, appliances: ['Washing machine'], tasks: ['Curtains and blinds']
 };
 const LIMITS = { floors: [1, 3], beds: [1, 8], baths: [1, 7], windowCount: [1, 40], hours: [1, 8], loads: [2, 12] };
@@ -1534,6 +1563,7 @@ function refreshUI() {
   document.querySelectorAll('[data-job]').forEach(el => { el.hidden = !el.dataset.job.split(' ').includes(s.job); });
   $('jobNote').textContent = $('tradeNote').textContent = JOB_NOTES[s.job];
   $('tierNote').textContent = PRICING.cleaning.tiers[s.tier].note;
+  renderIncluded(s);
   $('windowCountRow').hidden = !s.windows;
 
   Object.keys(LIMITS).forEach(k => document.querySelectorAll('.stepper-box[data-key="' + k + '"]').forEach(box => {
@@ -1573,6 +1603,7 @@ function refreshUI() {
   $('fine').textContent = $('fineMobile').textContent = $('dlgFine').textContent =
     quoteMode ? (s.service === 'trades' ? 'We visit, measure up and send a written quote, so you know the full cost before any work starts. A 75% deposit is due before work begins.' : 'We price this job after a short discovery call, so you know the cost before any work starts. Parts and materials are extra, at cost.')
     : e.high > PRICING.walkthroughOver ? fine + ' Jobs at this level get a quick walkthrough with us first.' : fine;
+  $('fine').textContent += ' A travel / call-out fee may apply depending on your location. It is shown on your quote.';
 
   const dl = $('breakdown');
   dl.textContent = '';
@@ -1636,6 +1667,7 @@ document.querySelectorAll('input.num[data-key]').forEach(n => {
   });
 });
 document.querySelectorAll('input[name="tier"]').forEach(r => r.addEventListener('change', () => { state.tier = r.value; update(true); }));
+document.querySelectorAll('input[name="products"]').forEach(r => r.addEventListener('change', () => { state.products = r.value; update(true); }));
 document.querySelectorAll('input[name="load"]').forEach(r => r.addEventListener('change', () => { state.load = r.value; update(true); }));
 document.querySelectorAll('input[name="pkg"]').forEach(r => r.addEventListener('change', () => { state.pkg = r.value; update(true); }));
 document.querySelectorAll('input[name="lotBand"]').forEach(r => r.addEventListener('change', () => { state.lotBand = r.value; update(true); }));
@@ -1748,6 +1780,49 @@ function newJobRef() {
 }
 /* Red flags the customer ticked (no bleach, pets, allergies...). Safe to share with the team: no names or addresses. */
 const careNotes = () => [...form.querySelectorAll('input[name="care"]:checked')].map(i => i.value).join(', ');
+/* ---- What's included (from scope.js, the same lists the team works from) ---- */
+function scopeKey(s) {
+  if (s.service === 'trades' || s.service === 'repairs') return s.job;
+  return s.service;
+}
+function detailsUrl(s) {
+  if (!window.SCOPE) return '';
+  if (s.service === 'cleaning') return 'https://246homecare.com/house-cleaning/#included';
+  const sv = SCOPE.SERVICES[scopeKey(s)];
+  return sv && sv.page ? 'https://246homecare.com/' + sv.page + '/#included' : '';
+}
+function renderIncluded(s) {
+  const box = $('inclBox'), body = $('inclBody');
+  if (!window.SCOPE) { box.hidden = true; return; }
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const list = (cls, items) => { const ul = el('ul', cls); items.forEach(t => ul.appendChild(el('li', '', t))); return ul; };
+  body.textContent = '';
+  let title = "What's included", page = '';
+  if (s.service === 'cleaning') {
+    const t = SCOPE.CLEAN_TYPES[s.tier];
+    title = "What's included in a " + t.name;
+    body.appendChild(el('p', '', t.lead));
+    if (t.plus) body.appendChild(el('h4', '', 'Everything in ' + SCOPE.CLEAN_TYPES[t.plus].name + ', plus'));
+    body.appendChild(list('yes', (t.plus ? SCOPE.cleanExtras(s.tier) : SCOPE.cleanList(s.tier)).map(x => x.task)));
+    body.appendChild(el('h4', '', 'Not included'));
+    body.appendChild(list('no', t.notIncluded.concat(SCOPE.CLEAN_NEVER)));
+    if (t.upgrade) body.appendChild(el('p', 'up', t.upgrade));
+    page = 'house-cleaning';
+  } else {
+    const sv = SCOPE.SERVICES[scopeKey(s)];
+    if (!sv) { box.hidden = true; return; }
+    title = "What's included: " + sv.name;
+    body.appendChild(list('yes', sv.customer));
+    if (sv.notIncluded && sv.notIncluded.length) { body.appendChild(el('h4', '', 'Not included')); body.appendChild(list('no', sv.notIncluded)); }
+    if (sv.goodToKnow && sv.goodToKnow.length) { body.appendChild(el('h4', '', 'Good to know')); body.appendChild(list('gtk', sv.goodToKnow)); }
+    page = sv.page;
+  }
+  if (page) { const a = el('a', '', 'See the full list'); a.href = page + '/#included'; a.target = '_blank'; a.rel = 'noopener'; const p = el('p', 'up'); p.appendChild(a); body.appendChild(p); }
+  $('inclTitle').textContent = title;
+  box.hidden = false;
+  const fee = SCOPE.FEES.productsPrice[s.tier];
+  if (fee) $('productsOursLbl').textContent = 'Bring yours (+$' + fee + ')';
+}
 function bookingMessage(d) {
   const s = state, e = estimate(s), meta = SERVICES[s.service], truck = s.service === 'truck';
   const lines = [
@@ -1767,6 +1842,7 @@ function bookingMessage(d) {
     (truck ? 'Pickup address: ' : 'Address: ') + d.address.trim());
   if (truck) lines.push('Drop-off address: ' + d.dropoff.trim());
   lines.push('Payment: ' + d.pay);
+  if (detailsUrl(s)) lines.push('Details: ' + detailsUrl(s));
   if (careNotes()) lines.push('Care notes: ' + careNotes());
   if (SOURCE !== 'direct') lines.push('Found us: ' + SOURCE);
   if (d.notes.trim()) lines.push('Notes: ' + d.notes.trim());

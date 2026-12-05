@@ -63,23 +63,28 @@ footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 1
 </header>
 <nav aria-label="Sections">
   <a href="#everyone">Every job</a>
-  <a href="#standard">Standard clean</a>
-  <a href="#deep">Deep clean</a>
-  <a href="#moveout">Move-out clean</a>
+  <a href="#clients">Our customers</a>
+  <a href="#pay">Your pay</a>
+  <a href="#kit">Cleaning kit</a>
+  <a href="#standard">Standard</a>
+  <a href="#deep">Deep</a>
+  <a href="#moveout">Move-out</a>
   <a href="#trades">Trades</a>
+  <a href="#accused">If something goes wrong</a>
 </nav>
 
 <main>
-  <p class="draft" id="draftNote">Draft for review. Do not share with the team until this note is removed.</p>
+  <p class="draft" id="draftNote">Draft for review. Do not share with the team until this note is removed. Have a Barbados attorney check “Our customers” and “If something goes wrong”, and put both in a contractor agreement each team member signs.</p>
 
   <section id="everyone">
     <h2>Every job</h2>
     <p class="lead">These apply to cleaning and trades.</p>
     <div class="flag"><b>⚠️ Read the PLEASE NOTE line on your job card before you set off.</b> It tells you about bleach, allergies, pets, babies, fragile items and rooms to stay out of. If the card says <b>No bleach</b>, use none at all, including in bathrooms and toilets. If you are unsure, message your 246 Homecare representative before you start.</div>
     <ul class="tick">
-      <li>Message the customer the day before to confirm your arrival time.</li>
+      <li>Confirm your arrival time with the customer the day before.</li>
       <li>Arrive on time and tidy. Running late? Tell the customer and your 246 Homecare representative straight away.</li>
       <li>Take <b>before</b> photos when you arrive and <b>after</b> photos when you finish. Send them to your 246 Homecare representative, not the group.</li>
+      <li>Anything already damaged or missing when you arrive? Photograph it and report it <b>before</b> you start.</li>
       <li>Check the job card for <b>Products</b> and <b>Materials</b>: they tell you who supplies what.</li>
       <li>Do only the work on the job card. Anything extra the customer asks for goes to your 246 Homecare representative first.</li>
       <li>Report any damage or breakage to your 246 Homecare representative straight away, even small things.</li>
@@ -89,72 +94,80 @@ footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 1
     <ul class="tick no">
       <li>Never discuss prices or take money from the customer. All payments go through 246 Home Care.</li>
       <li>Never share the customer’s name, number, address or photos of their home with anyone, and never post them online.</li>
+      <li>Never open drawers, handbags, wallets or private areas unless the job needs it and the customer has said yes.</li>
+      <li>Never accept cash, gifts or loans from a customer.</li>
       <li>Never mix cleaning products, especially bleach with ammonia or acids. It makes toxic fumes.</li>
       <li>Never bring anyone else to a job unless your 246 Homecare representative has agreed it.</li>
     </ul>
-    <h3>No bleach? Use these instead</h3>
+    <h3>Your safety comes first</h3>
+    <ul class="tick">
+      <li>If you feel unsafe, or a customer behaves inappropriately, you may leave the job. Tell your 246 Homecare representative straight away. You will not be penalised.</li>
+      <li>Homes with high-value items may be booked with two team members.</li>
+    </ul>
+  </section>
+
+  <section id="clients">
+    <h2>Our customers</h2>
+    <p class="lead">Every customer you meet comes through 246 Home Care, and stays with 246 Home Care.</p>
+    <ul class="tick no">
+      <li>Never give a customer your number for private work, take a private booking, or accept work or cash from a 246 Home Care customer outside 246 Home Care.</li>
+      <li>This applies while you work with us <b>and after you leave</b>.</li>
+      <li>Use the customer’s number only to confirm your arrival for that job. Do not save it or use it for anything else.</li>
+    </ul>
+    <h3>If a customer asks you directly</h3>
+    <ul class="tick">
+      <li>Say: <b>“Thank you! Please book through 246 Home Care on 246-263-7048 and ask for me.”</b></li>
+      <li>Tell your 246 Homecare representative. When you pass a request on, you get <b>first pick of that customer’s next jobs</b>.</li>
+    </ul>
+    <div class="flag"><b>Breaking this rule means removal from the team.</b> It is also covered by the contractor agreement you sign.</div>
+  </section>
+
+  <section id="pay">
+    <h2>How you get paid</h2>
+    <p class="lead">Your pay is shown on every job card before you take the job.</p>
+    <ul class="tick">
+      <li><b>Job pay:</b> <span id="payShare">65%</span> of the lowest price in the customer’s estimate.</li>
+      <li><b>Cleaning products:</b> when the card says <b>Products: Bring ours</b> and you bring the default kit, you get <span id="prodShare">75%</span> of the products fee: <span id="prodPay">Standard $18.75, Deep $30, Move-out $30</span>.</li>
+      <li><b>Travel:</b> when you drive your own vehicle to the job, you get the travel / call-out fee shown on the card.</li>
+    </ul>
+  </section>
+
+  <section id="kit">
+    <h2>Default cleaning kit</h2>
+    <p class="lead">Bring this whenever the card says <b>Products: Bring ours</b>. The kit is bleach-free, so it is safe for every “No bleach” job.</p>
+    <div id="kitList"></div>
+    <h3>Using your own products</h3>
+    <ul class="tick">
+      <li>Only the types on the kit list above, in their original labelled bottles.</li>
+      <li>No unlabelled bottles and no home-made mixes.</li>
+      <li>The PLEASE NOTE line always wins: unscented only for allergy jobs, nothing with bleach for “No bleach” jobs.</li>
+      <li>If the card says <b>Products: Customer’s own</b>, use the customer’s products and leave the kit in the car.</li>
+    </ul>
+    <h3>No bleach? Use these</h3>
     <ul class="tick">
       <li>Dish soap and warm water for most surfaces.</li>
       <li>White vinegar and water for glass, mirrors, taps and limescale. Not on marble, granite or other natural stone.</li>
       <li>Baking soda paste for tubs, sinks, grout and stuck-on dirt.</li>
-      <li>Fragrance-free or allergy note on the card? Use unscented products only, and open windows while you work.</li>
+      <li>Allergy note on the card? Unscented products only, and open windows while you work.</li>
     </ul>
   </section>
 
   <section id="standard">
     <h2>Standard clean</h2>
-    <p class="lead">Keeps a lived-in home fresh. Kitchen, bathrooms, living areas, floors and dusting.</p>
-    <h3>Kitchen</h3>
-    <ul class="tick">
-      <li>Wipe counters, backsplash and table.</li>
-      <li>Clean the sink and taps.</li>
-      <li>Wipe the stove top and the outside of the fridge, oven and microwave.</li>
-      <li>Wipe cupboard fronts where there are marks.</li>
-    </ul>
-    <h3>Bathrooms</h3>
-    <ul class="tick">
-      <li>Clean the toilet inside and out, including the base.</li>
-      <li>Clean the sink, taps, shower or tub, and mirrors.</li>
-      <li>Wipe counters and shelves.</li>
-    </ul>
-    <h3>Living areas and bedrooms</h3>
-    <ul class="tick">
-      <li>Dust surfaces you can reach, including tables, shelves and TV stands.</li>
-      <li>Tidy cushions. Make beds if the customer asks.</li>
-    </ul>
-    <h3>Throughout</h3>
-    <ul class="tick">
-      <li>Vacuum or sweep, then mop all floors.</li>
-      <li>Empty bins and put in fresh liners if the customer has them.</li>
-    </ul>
+    <p class="lead" id="lead-standard"></p>
+    <div id="list-standard"></div>
   </section>
 
   <section id="deep">
     <h2>Deep clean</h2>
-    <p class="lead"><span class="plus">Everything in Standard, plus</span> a top-to-bottom reset. Good for first visits, before guests and after building work.</p>
-    <ul class="tick">
-      <li>Inside the oven, microwave and fridge.</li>
-      <li>Inside kitchen cupboards and drawers if they are empty. Ask the customer first.</li>
-      <li>Baseboards, doors, door frames, handles and light switches.</li>
-      <li>Scrub the grout. Descale shower heads, taps and glass.</li>
-      <li>Window sills and window tracks.</li>
-      <li>Ceiling fans, light fittings and air-conditioning vents.</li>
-      <li>Behind and under furniture that can be moved safely.</li>
-      <li>Cobwebs in corners and on ceilings.</li>
-      <li>Wipe blinds and the tops of cupboards.</li>
-    </ul>
+    <p class="lead"><span class="plus">Everything in Standard, plus</span> <span id="lead-deep"></span></p>
+    <div id="list-deep"></div>
   </section>
 
   <section id="moveout">
     <h2>Move-out clean</h2>
-    <p class="lead"><span class="plus">Everything in Deep, plus</span> the extras for an empty home, so the keys can be handed back with confidence.</p>
-    <ul class="tick">
-      <li>Inside every cupboard, wardrobe and drawer.</li>
-      <li>Spot-clean marks on walls and doors.</li>
-      <li>Every floor, edge to edge, including inside closets.</li>
-      <li>Remove anything left behind only if the customer has said to.</li>
-      <li>Final walk-through photos of every room, sent to your 246 Homecare representative.</li>
-    </ul>
+    <p class="lead"><span class="plus">Everything in Deep, plus</span> <span id="lead-moveout"></span></p>
+    <div id="list-moveout"></div>
   </section>
 
   <section id="trades">
@@ -163,8 +176,8 @@ footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 1
     <h3>Before you start</h3>
     <ul class="tick">
       <li>Get the job details from your 246 Homecare representative in writing and read them before you arrive.</li>
-      <li><b>Materials: client buys</b> – check everything on the list is there when you arrive. Anything missing, tell your 246 Homecare representative before you start.</li>
-      <li><b>Materials: we supply</b> – buy only what is on the list, and keep every receipt. Send photos of the receipts to your 246 Homecare representative the same day.</li>
+      <li><b>Materials: Customer buys</b> – check everything on the list is there when you arrive. Anything missing, tell your 246 Homecare representative before you start.</li>
+      <li><b>Materials: We supply</b> – buy only what is on the list, and keep every receipt. Send photos of the receipts to your 246 Homecare representative the same day.</li>
       <li>Walk the job with the customer and take photos of the area as it is.</li>
     </ul>
     <h3>While you work</h3>
@@ -184,7 +197,63 @@ footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 1
     </ul>
   </section>
 
+  <section id="accused">
+    <h2>If something goes wrong</h2>
+    <p class="lead">What happens if a customer says something was taken, damaged or done wrong.</p>
+    <h3>At the job</h3>
+    <ul class="tick">
+      <li>Stay calm and polite. Do not argue, raise your voice or accuse anyone back.</li>
+      <li>Stop working if the customer asks, and leave if asked to.</li>
+      <li>Do not touch or move the item in question again.</li>
+      <li>Message your 246 Homecare representative straight away, before you drive off if you can.</li>
+      <li>Write down what happened while it is fresh: times, what was said, who was there.</li>
+      <li>Do not contact the customer again, and never post about it online.</li>
+    </ul>
+    <h3>What 246 Home Care does</h3>
+    <ul class="tick">
+      <li><b>Same day:</b> your 246 Homecare representative speaks to the customer and gathers the facts: your before and after photos, arrival and finish times, the job card, and your account.</li>
+      <li><b>While it is looked into:</b> you are paused from new jobs. This is <b>not</b> a finding that you did anything wrong.</li>
+      <li><b>If the police are involved:</b> everyone cooperates. 246 Home Care shares job records only when lawfully asked. You have the right to get your own legal advice.</li>
+      <li><b>If you are cleared:</b> you go straight back on jobs and the matter is closed.</li>
+      <li><b>If it is proven or admitted:</b> you are removed from the team. Any money owed, or the cost of damage, is handled under your contractor agreement and the law.</li>
+      <li><b>Privacy:</b> it stays between the customer, you and 246 Home Care. Nothing is shared in the team group.</li>
+    </ul>
+    <div class="flag"><b>Accidents are not misconduct.</b> If you break something and report it straight away, that is an accident and it is handled fairly. Hiding it is what gets people removed.</div>
+  </section>
+
   <footer>246 Home Care · Questions? Message your 246 Homecare representative on WhatsApp.</footer>
 </main>
+<script src="scope.js"></script>
+<script>
+/* Checklists, kit and pay come from scope.js: the same lists customers see on the website */
+(function () {
+  if (!window.SCOPE) return;
+  const S = window.SCOPE, $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  function grouped(tasks, box) {
+    let area = '', ul = null;
+    tasks.forEach(t => {
+      if (t.area !== area) { area = t.area; box.appendChild(el('h3', '', area)); ul = el('ul', 'tick'); box.appendChild(ul); }
+      ul.appendChild(el('li', '', t.task));
+    });
+  }
+  $('lead-standard').textContent = S.CLEAN_TYPES.standard.lead;
+  $('lead-deep').textContent = S.CLEAN_TYPES.deep.lead.replace(/^Everything in a Standard clean, plus /, '');
+  $('lead-moveout').textContent = S.CLEAN_TYPES.moveout.lead.replace(/^Everything in a Deep clean, plus /, '');
+  grouped(S.cleanList('standard'), $('list-standard'));
+  grouped(S.cleanExtras('deep'), $('list-deep'));
+  grouped(S.cleanExtras('moveout'), $('list-moveout'));
+  ['standard', 'deep', 'moveout'].forEach(k => {
+    const box = $('list-' + k);
+    box.appendChild(el('h3', '', 'Not part of this clean'));
+    const ul = el('ul', 'tick no'); S.CLEAN_TYPES[k].notIncluded.concat(S.CLEAN_NEVER).forEach(t => ul.appendChild(el('li', '', t))); box.appendChild(ul);
+  });
+  S.KIT.forEach(g => { $('kitList').appendChild(el('h3', '', g.group)); const ul = el('ul', 'tick'); g.items.forEach(i => ul.appendChild(el('li', '', i))); $('kitList').appendChild(ul); });
+  const f = S.FEES, m = n => '$' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '');
+  $('payShare').textContent = Math.round(f.payoutShare * 100) + '%';
+  $('prodShare').textContent = Math.round(f.productsToWorker * 100) + '%';
+  $('prodPay').textContent = 'Standard ' + m(f.productsPrice.standard * f.productsToWorker) + ', Deep ' + m(f.productsPrice.deep * f.productsToWorker) + ', Move-out ' + m(f.productsPrice.moveout * f.productsToWorker);
+})();
+</script>
 </body>
 </html>
