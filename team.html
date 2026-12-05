@@ -128,7 +128,7 @@ footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 1
     <ul class="tick">
       <li><b>Job pay:</b> <span id="payShare">65%</span> of the lowest price in the customer’s estimate.</li>
       <li><b>Cleaning products:</b> when the card says <b>Products: Bring ours</b> and you bring the default kit, you get <span id="prodShare">75%</span> of the products fee: <span id="prodPay">Standard $18.75, Deep $30, Move-out $30</span>.</li>
-      <li><b>Travel:</b> when you drive your own vehicle to the job, you get the travel / call-out fee shown on the card.</li>
+      <li><b>Travel:</b> when you drive your own vehicle to the job, you get <span id="travelShare">75%</span> of the travel / call-out fee shown on the card.</li>
     </ul>
   </section>
 
@@ -252,6 +252,7 @@ footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 1
   const f = S.FEES, m = n => '$' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '');
   $('payShare').textContent = Math.round(f.payoutShare * 100) + '%';
   $('prodShare').textContent = Math.round(f.productsToWorker * 100) + '%';
+  $('travelShare').textContent = Math.round(f.travelToWorker * 100) + '%';
   $('prodPay').textContent = 'Standard ' + m(f.productsPrice.standard * f.productsToWorker) + ', Deep ' + m(f.productsPrice.deep * f.productsToWorker) + ', Move-out ' + m(f.productsPrice.moveout * f.productsToWorker);
 })();
 </script>
