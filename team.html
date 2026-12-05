@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>246 Team Guide</title>
+<link rel="icon" href="logo.jpeg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+/* Layout concept: a pocket rulebook. One column, big tick lists you can read on a phone at the door. */
+:root {
+  --ultra: #00267F; --gold: #FFC726; --ink: #0B1B4D; --paper: #F2F6FB;
+  --line: #C7D3EC; --muted: #4A5B86; --coral: #FF6B57; --amber: #FFF4D1;
+  --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--body); }
+header {
+  display: flex; align-items: center; gap: 12px;
+  padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--ultra); color: #fff;
+}
+header .badge { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; }
+header .badge img { display: block; width: 52px; height: 52px; margin: -4.4px 0 0 -4.4px; }
+header h1 { margin: 0; font: 800 22px/1.1 var(--display); }
+header p { margin: 2px 0 0; color: var(--gold); font-size: 13px; font-weight: 600; }
+nav {
+  position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; overflow-x: auto;
+  padding: 10px max(16px, env(safe-area-inset-left, 0px)); background: #fff; border-bottom: 2px solid var(--line);
+}
+nav a { flex: none; padding: 7px 12px; border-radius: 999px; background: var(--paper); color: var(--ultra); font-weight: 700; font-size: 14px; text-decoration: none; }
+nav a:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+main { max-width: 760px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-left, 0px)) 48px; }
+section { margin-top: 18px; padding: 18px 18px 8px; border-radius: 16px; background: #fff; border: 2px solid var(--line); }
+section:target { border-color: var(--ultra); box-shadow: 0 0 0 4px rgba(0, 38, 127, .12); }
+h2 { margin: 0 0 4px; font: 800 22px/1.2 var(--display); color: var(--ultra); }
+h3 { margin: 16px 0 6px; font: 800 16px/1.3 var(--display); }
+.lead { margin: 0 0 8px; color: var(--muted); }
+ul.tick { margin: 0 0 12px; padding: 0; list-style: none; display: grid; gap: 7px; }
+ul.tick li { position: relative; padding-left: 30px; }
+ul.tick li::before { content: ""; position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border: 2px solid var(--ultra); border-radius: 6px; }
+ul.no li::before { border-color: var(--coral); }
+.flag { margin: 10px 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--amber); }
+.flag b { color: #8A3B00; }
+.draft { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--amber); font-size: 14px; }
+.plus { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--gold); font-weight: 800; font-size: 13px; }
+footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 14px; }
+@media print {
+  nav, .draft { display: none; }
+  body { background: #fff; font-size: 13px; }
+  section { break-inside: avoid; border: 1px solid #999; }
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge"><img src="logo.jpeg" alt="246 Home Care logo"></span>
+  <div><h1>246 Team Guide</h1><p>What every job needs. Read your section before you arrive.</p></div>
+</header>
+<nav aria-label="Sections">
+  <a href="#everyone">Every job</a>
+  <a href="#standard">Standard clean</a>
+  <a href="#deep">Deep clean</a>
+  <a href="#moveout">Move-out clean</a>
+  <a href="#trades">Trades</a>
+</nav>
+
+<main>
+  <p class="draft" id="draftNote">Draft for James to check. Do not share with the team until this note is removed.</p>
+
+  <section id="everyone">
+    <h2>Every job</h2>
+    <p class="lead">These apply to cleaning and trades.</p>
+    <div class="flag"><b>⚠️ Read the PLEASE NOTE line on your job card before you set off.</b> It tells you about bleach, allergies, pets, babies, fragile items and rooms to stay out of. If the card says <b>No bleach</b>, use none at all, including in bathrooms and toilets. If you are unsure, message James before you start.</div>
+    <ul class="tick">
+      <li>Message the customer the day before to confirm your arrival time.</li>
+      <li>Arrive on time and tidy. Running late? Tell the customer and James straight away.</li>
+      <li>Take <b>before</b> photos when you arrive and <b>after</b> photos when you finish. Send them to James, not the group.</li>
+      <li>Check the job card for <b>Products</b> and <b>Materials</b>: they tell you who supplies what.</li>
+      <li>Do only the work on the job card. Anything extra the customer asks for goes to James first.</li>
+      <li>Report any damage or breakage to James straight away, even small things.</li>
+      <li>Leave the home as tidy as you found it, or better. Take your rubbish with you unless told otherwise.</li>
+    </ul>
+    <h3>Never</h3>
+    <ul class="tick no">
+      <li>Never discuss prices or take money from the customer. All payments go through 246 Home Care.</li>
+      <li>Never share the customer’s name, number, address or photos of their home with anyone, and never post them online.</li>
+      <li>Never mix cleaning products, especially bleach with ammonia or acids. It makes toxic fumes.</li>
+      <li>Never bring anyone else to a job unless James has agreed it.</li>
+    </ul>
+    <h3>No bleach? Use these instead</h3>
+    <ul class="tick">
+      <li>Dish soap and warm water for most surfaces.</li>
+      <li>White vinegar and water for glass, mirrors, taps and limescale. Not on marble, granite or other natural stone.</li>
+      <li>Baking soda paste for tubs, sinks, grout and stuck-on dirt.</li>
+      <li>Fragrance-free or allergy note on the card? Use unscented products only, and open windows while you work.</li>
+    </ul>
+  </section>
+
+  <section id="standard">
+    <h2>Standard clean</h2>
+    <p class="lead">Keeps a lived-in home fresh. Kitchen, bathrooms, living areas, floors and dusting.</p>
+    <h3>Kitchen</h3>
+    <ul class="tick">
+      <li>Wipe counters, backsplash and table.</li>
+      <li>Clean the sink and taps.</li>
+      <li>Wipe the stove top and the outside of the fridge, oven and microwave.</li>
+      <li>Wipe cupboard fronts where there are marks.</li>
+    </ul>
+    <h3>Bathrooms</h3>
+    <ul class="tick">
+      <li>Clean the toilet inside and out, including the base.</li>
+      <li>Clean the sink, taps, shower or tub, and mirrors.</li>
+      <li>Wipe counters and shelves.</li>
+    </ul>
+    <h3>Living areas and bedrooms</h3>
+    <ul class="tick">
+      <li>Dust surfaces you can reach, including tables, shelves and TV stands.</li>
+      <li>Tidy cushions. Make beds if the customer asks.</li>
+    </ul>
+    <h3>Throughout</h3>
+    <ul class="tick">
+      <li>Vacuum or sweep, then mop all floors.</li>
+      <li>Empty bins and put in fresh liners if the customer has them.</li>
+    </ul>
+  </section>
+
+  <section id="deep">
+    <h2>Deep clean</h2>
+    <p class="lead"><span class="plus">Everything in Standard, plus</span> a top-to-bottom reset. Good for first visits, before guests and after building work.</p>
+    <ul class="tick">
+      <li>Inside the oven, microwave and fridge.</li>
+      <li>Inside kitchen cupboards and drawers if they are empty. Ask the customer first.</li>
+      <li>Baseboards, doors, door frames, handles and light switches.</li>
+      <li>Scrub the grout. Descale shower heads, taps and glass.</li>
+      <li>Window sills and window tracks.</li>
+      <li>Ceiling fans, light fittings and air-conditioning vents.</li>
+      <li>Behind and under furniture that can be moved safely.</li>
+      <li>Cobwebs in corners and on ceilings.</li>
+      <li>Wipe blinds and the tops of cupboards.</li>
+    </ul>
+  </section>
+
+  <section id="moveout">
+    <h2>Move-out clean</h2>
+    <p class="lead"><span class="plus">Everything in Deep, plus</span> the extras for an empty home, so the keys can be handed back with confidence.</p>
+    <ul class="tick">
+      <li>Inside every cupboard, wardrobe and drawer.</li>
+      <li>Spot-clean marks on walls and doors.</li>
+      <li>Every floor, edge to edge, including inside closets.</li>
+      <li>Remove anything left behind only if the customer has said to.</li>
+      <li>Final walk-through photos of every room, sent to James.</li>
+    </ul>
+  </section>
+
+  <section id="trades">
+    <h2>Trades</h2>
+    <p class="lead">Painting, plumbing, electrical, tiling, carpentry and handyman jobs.</p>
+    <h3>Before you start</h3>
+    <ul class="tick">
+      <li>Get the job details from James in writing and read them before you arrive.</li>
+      <li><b>Materials: client buys</b> – check everything on the list is there when you arrive. Anything missing, tell James before you start.</li>
+      <li><b>Materials: we supply</b> – buy only what is on the list, and keep every receipt. Send photos of the receipts to James the same day.</li>
+      <li>Walk the job with the customer and take photos of the area as it is.</li>
+    </ul>
+    <h3>While you work</h3>
+    <ul class="tick">
+      <li>Wear the right safety gear: gloves, eye protection and a mask where needed.</li>
+      <li>Turn off the power before any electrical work, and the water before any plumbing work.</li>
+      <li>Cover floors and furniture before painting, cutting or drilling.</li>
+      <li>Clean up dust and offcuts at the end of every day.</li>
+      <li>Send James a progress photo on jobs longer than one day.</li>
+      <li>Leave the site safe every night: no live wires, no open water, tools stored away.</li>
+    </ul>
+    <h3>Changes and finishing</h3>
+    <ul class="tick">
+      <li>If the job is bigger than expected, or needs more materials, stop and message James. Never agree a new price with the customer yourself.</li>
+      <li>Do the work to a standard you would accept in your own home.</li>
+      <li>Send finished photos to James, and tell him when you are done so he can arrange the final check.</li>
+    </ul>
+  </section>
+
+  <footer>246 Home Care · Questions? Message James on WhatsApp.</footer>
+</main>
+</body>
+</html>

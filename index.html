@@ -620,6 +620,9 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
 .pay span { display: block; padding: 9px 13px; border: 2px solid #C7D3EC; border-radius: 999px; font-size: 14px; font-weight: 600; background: #fff; }
 .pay input:checked + span { background: var(--ultra); border-color: var(--ultra); color: #fff; }
 .pay input:focus-visible + span { outline: 3px solid var(--coral); outline-offset: 2px; }
+.care-opts { flex-direction: row; gap: 6px; }
+.care-opts legend { width: 100%; }
+.care-opts span { padding: 7px 11px; font-size: 13px; }
 .submit, .wa {
   display: block;
   width: 100%;
@@ -1149,7 +1152,8 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
       <div class="field"><label for="f-address" id="addrLabel">Address</label><input id="f-address" name="address" autocomplete="street-address" required><span class="err">Please add the address.</span></div>
       <div class="field wide" id="dropoffField" hidden><label for="f-dropoff">Drop-off address</label><input id="f-dropoff" name="dropoff"><span class="err">Please add where we are taking it.</span></div>
 
-      <div class="field wide"><label for="f-notes">Anything we should know? (optional)</label><textarea id="f-notes" name="notes" rows="2" placeholder="Pets, gate codes, rooms that need extra attention"></textarea></div>
+      <fieldset class="pay care-opts field wide"><legend>Please tell us (tick any)</legend><label><input type="checkbox" name="care" value="No bleach"><span>No bleach</span></label><label><input type="checkbox" name="care" value="Fragrance-free products only (allergies)"><span>Fragrance-free products only (allergies)</span></label><label><input type="checkbox" name="care" value="Someone with asthma or breathing problems"><span>Someone with asthma or breathing problems</span></label><label><input type="checkbox" name="care" value="Pets in the home"><span>Pets in the home</span></label><label><input type="checkbox" name="care" value="Baby or elderly person at home"><span>Baby or elderly person at home</span></label><label><input type="checkbox" name="care" value="Fragile or valuable items"><span>Fragile or valuable items</span></label><label><input type="checkbox" name="care" value="Rooms or areas that are off-limits"><span>Rooms or areas that are off-limits</span></label><label><input type="checkbox" name="care" value="Hard to access (stairs, gate, parking)"><span>Hard to access (stairs, gate, parking)</span></label></fieldset>
+      <div class="field wide"><label for="f-notes">Anything we should know? (optional)</label><textarea id="f-notes" name="notes" rows="2" placeholder="Which rooms are off-limits, gate codes, rooms that need extra attention"></textarea></div>
     </div>
     <fieldset class="pay">
       <legend>How would you like to pay?</legend>
@@ -1742,6 +1746,8 @@ function newJobRef() {
   const tag = chars[Math.floor(Math.random() * chars.length)] + chars[Math.floor(Math.random() * chars.length)];
   return '246-' + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + tag;
 }
+/* Red flags the customer ticked (no bleach, pets, allergies...). Safe to share with the team: no names or addresses. */
+const careNotes = () => [...form.querySelectorAll('input[name="care"]:checked')].map(i => i.value).join(', ');
 function bookingMessage(d) {
   const s = state, e = estimate(s), meta = SERVICES[s.service], truck = s.service === 'truck';
   const lines = [
@@ -1761,6 +1767,7 @@ function bookingMessage(d) {
     (truck ? 'Pickup address: ' : 'Address: ') + d.address.trim());
   if (truck) lines.push('Drop-off address: ' + d.dropoff.trim());
   lines.push('Payment: ' + d.pay);
+  if (careNotes()) lines.push('Care notes: ' + careNotes());
   if (SOURCE !== 'direct') lines.push('Found us: ' + SOURCE);
   if (d.notes.trim()) lines.push('Notes: ' + d.notes.trim());
   lines.push('', meta.photos ? "I'll share 5-8 photos " + meta.photos + ' next.' : "I'll have the laundry bagged and ready for pickup.");
@@ -1774,7 +1781,7 @@ function logJob(text) {
     type: 'booking', ref: jobRef, service: serviceLabel(state),
     job: (state.service === 'trades' || state.service === 'repairs') ? PRICING.repairs[state.job].name : '',
     estimate: e.quote ? (e.quoteText || 'Quote after call') : 'BBD ' + (e.low === e.high ? money(e.low) : money(e.low) + ' - ' + money(e.high)),
-    name: d.name, phone: d.phone, parish: d.parish, address: d.address, dropoff: d.dropoff || '', payment: d.pay, notes: d.notes,
+    name: d.name, phone: d.phone, parish: d.parish, address: d.address, dropoff: d.dropoff || '', payment: d.pay, notes: [careNotes() && 'Care notes: ' + careNotes(), d.notes].filter(Boolean).join(' | '),
     details: e.details.concat('Found us: ' + SOURCE).join(' | '), message: text
   };
   try { fetch(JOBLOG_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(row), keepalive: true }).catch(() => {}); } catch (err) { /* logging never blocks a booking */ }

@@ -60,6 +60,9 @@ button:focus-visible, .btn:focus-visible { outline: 3px solid var(--coral); outl
 .note { font-size: 13px; color: var(--muted); }
 .warn { padding: 10px 12px; border-radius: 10px; background: #FFF4D1; font-size: 13.5px; }
 label.lbl { font-weight: 700; font-size: 14px; }
+select { width: 100%; padding: 11px 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font: inherit; color: inherit; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.grid2 > div { display: flex; flex-direction: column; gap: 4px; }
 @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -74,6 +77,15 @@ label.lbl { font-weight: 700; font-size: 14px; }
     <h2><span class="step">1</span>Paste the booking</h2>
     <textarea id="paste" placeholder="Paste the customer's WhatsApp booking message here, starting with &quot;Hi 246 Home Care&quot;"></textarea>
     <label class="check"><input type="checkbox" id="withNotes"> Include the customer's notes in the job card</label>
+    <div class="grid2">
+      <div><label class="lbl" for="products">Cleaning products</label>
+        <select id="products"><option value="">Not set</option><option value="Customer's own (do not bring)">Customer's own</option><option value="Bring ours">Bring ours</option></select></div>
+      <div><label class="lbl" for="materials">Materials</label>
+        <select id="materials"><option value="">Not set</option><option value="Customer buys (check the list on arrival)">Customer buys</option><option value="We supply (keep every receipt)">We supply</option></select></div>
+    </div>
+    <label class="lbl" for="flags">Red flags you know about (optional)</label>
+    <input type="text" id="flags" placeholder="e.g. Dog not friendly, keep gate shut">
+    <p class="note">Care notes the customer ticked on the website are added automatically.</p>
     <p class="note">Nothing you paste leaves this page. It is not saved or sent anywhere until you press a button below.</p>
   </section>
 
@@ -132,6 +144,28 @@ function payLine(estimate) {
   return 'Pay: ' + money(pay) + per;
 }
 
+/* Red flags: what the customer ticked on the website plus anything James adds */
+function careLine(f) {
+  const all = [f['Care notes'], $('flags').value.trim()].filter(Boolean).join(', ');
+  return all ? '⚠️ PLEASE NOTE: ' + all : '';
+}
+/* Who supplies products and materials, and which checklist to follow */
+const GUIDE = 'https://246homecare.com/team.html';
+function guideLink(f) {
+  const s = ((f['Service'] || '') + ' ' + (f['Clean type'] || '') + ' ' + (f['Type'] || '')).toLowerCase();
+  if (/move/.test(s) && /clean/.test(s)) return GUIDE + '#moveout';
+  if (/deep/.test(s)) return GUIDE + '#deep';
+  if (/clean|refresh|villa/.test(s)) return GUIDE + '#standard';
+  if (/paint|plumb|electric|til(e|ing)|carpent|build|handyman|repair/.test(s)) return GUIDE + '#trades';
+  return GUIDE + '#everyone';
+}
+function supplyLines() {
+  const out = [];
+  if ($('products').value) out.push('Products: ' + $('products').value);
+  if ($('materials').value) out.push('Materials: ' + $('materials').value);
+  return out;
+}
+
 let current = { card: '', confirm: '' };
 
 function build() {
@@ -147,12 +181,15 @@ function build() {
   }
   const ref = f['Job ref'] || 'no reference';
   const lines = ['NEW JOB: ' + ref];
+  if (careLine(f)) lines.push(careLine(f));
   PUBLIC_KEYS.forEach(k => { if (f[k]) lines.push(k + ': ' + f[k]); });
   if (f['Parish']) lines.push('Area: ' + f['Parish']);
   lines.push('When: ' + (f['Preferred'] || 'see calendar booking for ' + ref));
+  lines.push(...supplyLines());
   lines.push(payLine(f['Estimate']));
   if ($('withNotes').checked && f['Notes']) lines.push('Notes: ' + f['Notes']);
-  lines.push('', 'Want it? Reply "I’ll take ' + ref + '". James confirms who gets it.');
+  lines.push('Checklist: ' + guideLink(f));
+  lines.push('', 'Want it? Message James privately: "I’ll take ' + ref + '". James confirms who gets it.');
   current.card = lines.join('\n');
   $('card').textContent = current.card;
   $('card').classList.remove('empty');
@@ -177,9 +214,12 @@ function buildConfirm(f) {
   }
   const ref = f['Job ref'] || 'this job';
   const lines = ['Hi ' + who + ', ' + ref + ' is yours. Here are the details:', ''];
+  if (careLine(f)) lines.push(careLine(f), '');
   if (f['Service']) lines.push('Service: ' + f['Service']);
   PUBLIC_KEYS.slice(1).forEach(k => { if (f[k]) lines.push(k + ': ' + f[k]); });
   lines.push('When: ' + (f['Preferred'] || 'see calendar booking for ' + ref));
+  lines.push(...supplyLines());
+  lines.push('Checklist: ' + guideLink(f));
   lines.push('');
   if (f['Name']) lines.push('Customer: ' + f['Name']);
   if (f['Phone']) lines.push('Phone: ' + f['Phone']);
@@ -201,6 +241,8 @@ async function copy(text, btn, label) {
 
 $('paste').addEventListener('input', build);
 $('withNotes').addEventListener('change', build);
+['products', 'materials'].forEach(id => $(id).addEventListener('change', build));
+$('flags').addEventListener('input', build);
 $('who').addEventListener('input', () => buildConfirm());
 $('copyCard').addEventListener('click', e => copy(current.card, e.currentTarget, 'Copy job card'));
 $('copyConfirm').addEventListener('click', e => copy(current.confirm, e.currentTarget, 'Copy message'));

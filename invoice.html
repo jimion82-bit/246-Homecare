@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>246 Invoice</title>
+<title>246 Quotes &amp; Invoices</title>
 <link rel="icon" href="logo.jpeg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap">
 <style>
@@ -84,7 +84,8 @@ button:focus-visible, .btn:focus-visible { outline: 3px solid var(--coral); outl
 .inv-top .biz span { font-size: 12.5px; opacity: .85; }
 .inv-top .word { font: 800 30px/1 var(--display); color: var(--gold); letter-spacing: .04em; }
 .inv-body { padding: 22px 26px 8px; }
-.meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.meta > div { flex: 1 1 0; min-width: 120px; }
 .meta div { padding: 8px 10px; border-radius: 10px; background: var(--paper); }
 .meta small, .billto small, .pay small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .meta b { font-size: 14px; overflow-wrap: anywhere; }
@@ -109,6 +110,26 @@ td.desc { width: 55%; }
 .inv-foot { margin-top: 18px; padding: 12px 26px; background: var(--ultra); color: #fff; text-align: center; font-size: 13px; font-weight: 600; }
 .inv-foot span { color: var(--gold); }
 .thanks { margin: 16px 0 6px; font: 700 15px/1.3 var(--display); color: var(--ultra); }
+.group-row td { padding: 10px 4px 4px; border-bottom: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.inv-extra { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--paper); font-size: 13.5px; }
+.inv-extra p { margin: 2px 0; }
+.inv-extra .care { color: #8A3B00; font-weight: 700; }
+.small-print { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
+
+/* ---------- Form extras: mode switch, choices ---------- */
+.seg { display: inline-flex; padding: 4px; border-radius: 14px; background: #fff; border: 2px solid var(--line); gap: 4px; flex-wrap: wrap; }
+.seg label { position: relative; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; padding: 8px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+.seg input:checked + span { background: var(--ultra); color: #fff; }
+.seg input:focus-visible + span { outline: 3px solid var(--coral); outline-offset: 2px; }
+.mode-seg span { padding: 10px 22px; font-size: 16px; }
+.box { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: #fff; border: 2px solid var(--line); }
+.box .seg { border-color: var(--paper); background: var(--paper); }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; font-weight: 600; }
+.check input { width: 18px; height: 18px; margin-top: 1px; flex: none; }
+select { width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font: inherit; color: inherit; }
+.calc { font-size: 13.5px; font-weight: 700; color: var(--ultra); }
 
 @media (max-width: 900px) {
   main { grid-template-columns: 1fr; }
@@ -119,7 +140,7 @@ td.desc { width: 55%; }
   .item { grid-template-columns: minmax(0, 1fr) 56px 84px 40px; }
   .inv-top { padding: 16px; } .inv-body { padding: 16px 16px 4px; } .inv-foot { padding: 12px 16px; }
   .inv-top .word { font-size: 22px; }
-  .meta { grid-template-columns: 1fr 1fr; }
+  .meta > div { flex-basis: 40%; }
 }
 
 /* ---------- Print: only the invoice, one page, A4 or Letter ---------- */
@@ -141,40 +162,91 @@ td.desc { width: 55%; }
 <body>
 <header>
   <span class="badge"><img src="logo.jpeg" alt="246 Home Care logo"></span>
-  <div><h1>246 Invoice</h1><p>Make the client's invoice, send it on WhatsApp, log it to the sheet</p></div>
+  <div><h1>246 Quotes &amp; Invoices</h1><p>Quote first, invoice when it's agreed. Send on WhatsApp, log invoices to the sheet</p></div>
 </header>
 
 <main>
   <section id="form">
+    <div class="seg mode-seg" role="radiogroup" aria-label="Document type">
+      <label><input type="radio" name="mode" value="quote" checked><span>Quote</span></label>
+      <label><input type="radio" name="mode" value="invoice"><span>Invoice</span></label>
+    </div>
+    <p class="note" id="modeNote"></p>
+
     <h2><span class="step">1</span>Paste the booking (optional)</h2>
-    <textarea id="paste" placeholder="Paste the client's WhatsApp booking message here. It fills in the job ref, name, phone and address."></textarea>
+    <textarea id="paste" placeholder="Paste the client's WhatsApp booking message here. It fills in the job ref, name, phone, address and care notes."></textarea>
     <p class="note" id="pasteNote">Nothing you paste leaves this page.</p>
 
-    <h2><span class="step">2</span>Invoice details</h2>
+    <h2><span class="step">2</span><span id="detailsTitle">Quote details</span></h2>
     <div class="grid2">
       <div class="field">
-        <label class="lbl" for="invNo">Invoice number</label>
+        <label class="lbl" for="invNo" id="noLabel">Quote number</label>
         <div class="with-btn"><input type="text" id="invNo"><button class="ghost small" id="newNo" type="button" title="Make a fresh number from the current time">New</button></div>
       </div>
       <div class="field"><label class="lbl" for="date">Date</label><input type="date" id="date"></div>
-      <div class="field full"><label class="lbl" for="ref">Job ref</label><input type="text" id="ref" placeholder="246-1122-AB"></div>
+      <div class="field" data-mode="quote"><label class="lbl" for="validUntil">Valid until</label><input type="date" id="validUntil"></div>
+      <div class="field"><label class="lbl" for="ref">Job ref</label><input type="text" id="ref" placeholder="246-1122-AB"></div>
       <div class="field"><label class="lbl" for="client">Client name</label><input type="text" id="client" autocomplete="off"></div>
       <div class="field"><label class="lbl" for="phone">Client phone</label><input type="tel" id="phone" placeholder="e.g. 234 5678" autocomplete="off"></div>
       <div class="field full"><label class="lbl" for="address">Address</label><textarea id="address" style="min-height:60px"></textarea></div>
+      <div class="field full"><label class="lbl" for="care">Care notes (red flags)</label><input type="text" id="care" placeholder="e.g. No bleach, Pets in the home"><span class="note">Shown on the document as “We’ve noted: …” so the client knows you heard them.</span></div>
     </div>
 
-    <h2><span class="step">3</span>Line items (BBD)</h2>
+    <h2><span class="step">3</span>Labour &amp; services (BBD)</h2>
     <div class="items" id="items">
       <div class="item item-head"><span>Description</span><span>Qty</span><span>Unit price</span><span></span></div>
     </div>
     <div class="row"><button class="ghost small" id="addItem" type="button">+ Add line</button></div>
 
-    <div class="grid2">
+    <h2><span class="step">4</span>Job extras</h2>
+    <div class="box">
       <div class="field">
+        <label class="lbl" for="travel">Travel / call-out (BBD)</label>
+        <input type="number" id="travel" min="0" step="0.01" inputmode="decimal" placeholder="0.00, priced by location">
+      </div>
+      <div class="field">
+        <span class="lbl">Job type</span>
+        <div class="seg" role="radiogroup" aria-label="Job type">
+          <label><input type="radio" name="jobType" value="cleaning" checked><span>Cleaning</span></label>
+          <label><input type="radio" name="jobType" value="trades"><span>Trades</span></label>
+          <label><input type="radio" name="jobType" value="other"><span>Other</span></label>
+        </div>
+      </div>
+      <div class="field" id="productsBox">
+        <span class="lbl">Cleaning products</span>
+        <div class="seg" role="radiogroup" aria-label="Cleaning products">
+          <label><input type="radio" name="products" value="own" checked><span>Client’s own</span></label>
+          <label><input type="radio" name="products" value="ours"><span>We bring ours</span></label>
+        </div>
+        <div class="field" id="productsTierBox" hidden>
+          <label class="lbl" for="productsTier">Clean type (sets the products price)</label>
+          <select id="productsTier"></select>
+        </div>
+      </div>
+      <div class="field" id="materialsBox" hidden>
+        <span class="lbl">Materials</span>
+        <div class="seg" role="radiogroup" aria-label="Materials">
+          <label><input type="radio" name="materials" value="client" checked><span>Client buys them</span></label>
+          <label><input type="radio" name="materials" value="ours"><span>Add to the quote</span></label>
+        </div>
+        <div id="matWrap" hidden>
+          <div class="items" id="matItems">
+            <div class="item item-head"><span>Material</span><span>Qty</span><span>Unit cost</span><span></span></div>
+          </div>
+          <div class="row" style="margin-top:8px;align-items:center"><button class="ghost small" id="addMat" type="button">+ Add material</button><span class="calc" id="handlingCalc"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="field full" data-mode="quote">
+        <label class="check"><input type="checkbox" id="askDep" checked> Ask for a 75% deposit to book</label>
+      </div>
+      <div class="field" data-mode="invoice">
         <label class="lbl" for="deposit">Deposit already received (BBD)</label>
         <div class="with-btn"><input type="number" id="deposit" min="0" step="0.01" inputmode="decimal" placeholder="0.00"><button class="ghost small" id="dep75" type="button" title="Set the deposit to 75% of the total">75%</button></div>
       </div>
-      <div class="field full"><label class="lbl" for="notes">Notes (shown on the invoice)</label><textarea id="notes" placeholder="e.g. Balance due on completion. Thank you for choosing 246 Home Care."></textarea></div>
+      <div class="field full"><label class="lbl" for="notes" id="notesLabel">Notes (shown on the quote)</label><textarea id="notes" placeholder="e.g. Includes two coats on all walls."></textarea></div>
     </div>
     <p class="warn" id="cfgWarn" hidden></p>
   </section>
@@ -184,16 +256,17 @@ td.desc { width: 55%; }
       <div class="inv-top">
         <span class="badge"><img src="logo.jpeg" alt=""></span>
         <div class="biz"><b>246 Home Care</b><span>Home services &amp; trades · Barbados</span></div>
-        <div class="word">INVOICE</div>
+        <div class="word" id="pWord">QUOTE</div>
       </div>
       <div class="inv-body">
         <div class="meta">
-          <div><small>Invoice no.</small><b id="pNo"></b></div>
+          <div><small id="pNoLbl">Quote no.</small><b id="pNo"></b></div>
           <div><small>Date</small><b id="pDate"></b></div>
+          <div id="pValidBox"><small>Valid until</small><b id="pValid"></b></div>
           <div><small>Job ref</small><b id="pRef"></b></div>
         </div>
         <div class="billto">
-          <small>Bill to</small>
+          <small id="pToLbl">Prepared for</small>
           <p class="name" id="pClient"></p>
           <p id="pPhone"></p>
           <p id="pAddress"></p>
@@ -202,14 +275,18 @@ td.desc { width: 55%; }
           <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead>
           <tbody id="pItems"></tbody>
         </table>
+        <div class="inv-extra" id="pExtra" hidden></div>
         <div class="totals">
-          <div><span>Subtotal</span><b id="pSub"></b></div>
-          <div><span>Deposit received</span><b id="pDep"></b></div>
-          <div class="bal"><span>Balance due</span><span id="pBal"></span></div>
+          <div data-mode="invoice"><span>Subtotal</span><b id="pSub"></b></div>
+          <div data-mode="invoice"><span>Deposit received</span><b id="pDep"></b></div>
+          <div class="bal" data-mode="invoice"><span>Balance due</span><span id="pBal"></span></div>
           <div id="pPaid" hidden><span class="paid">PAID IN FULL</span></div>
+          <div class="bal" data-mode="quote"><span>Total</span><span id="pTotal"></span></div>
+          <div id="pDepBook" hidden><span>Deposit to book (75%)</span><b id="pDepBookAmt"></b></div>
         </div>
         <div class="pay">
-          <small>How to pay (BBD)</small>
+          <small id="pPayLbl">To accept this quote</small>
+          <p id="pAccept" style="margin:6px 0 0"></p>
           <ul>
             <li><b>CIBC 1stPay:</b> <span id="pFirstPay"></span></li>
             <li><b>Online banking:</b> <span id="pBank"></span></li>
@@ -217,6 +294,7 @@ td.desc { width: 55%; }
           <p class="note" style="margin-top:8px">Please use <b id="pPayRef"></b> as the payment reference.</p>
         </div>
         <div class="inv-notes" id="pNotes" hidden></div>
+        <p class="small-print" data-mode="quote">Prices are confirmed from photos or a visit. If anything changes, we agree the new price with you before work starts.</p>
         <p class="thanks">Thank you for choosing 246 Home Care.</p>
       </div>
       <div class="inv-foot">246-263-7048 <span>·</span> 246homecare.com <span>·</span> @246HomecareBB</div>
@@ -227,11 +305,12 @@ td.desc { width: 55%; }
         <button class="primary" id="pdfBtn" type="button">Download PDF</button>
         <button class="primary" id="shareBtn" type="button" hidden>Share PDF</button>
         <button class="wa" id="sendWa" type="button">Send on WhatsApp</button>
-        <button class="ghost" id="logBtn" type="button">Log to sheet</button>
+        <button class="ghost" id="logBtn" type="button" data-mode="invoice">Log to sheet</button>
         <button class="ghost" id="print" type="button">Print</button>
-        <button class="ghost" id="reset" type="button">New invoice</button>
+        <button class="primary" id="toInvoice" type="button" data-mode="quote">Turn into invoice</button>
+        <button class="ghost" id="reset" type="button">New quote</button>
       </div>
-      <p class="note" style="margin-top:8px">Download the PDF (or Share it straight into the chat on your phone), then Send on WhatsApp. Sending also logs the invoice once.</p>
+      <p class="note" style="margin-top:8px" id="actionNote"></p>
       <p class="warn" id="inAppWarn" hidden style="margin-top:8px">You opened this inside an app (WhatsApp, Instagram or Facebook), which can block saving files. Tap ⋮ or the share icon and choose “Open in Chrome” or “Open in Safari”.</p>
       <p class="warn" id="warn" hidden style="margin-top:8px"></p>
       <p class="ok" id="okMsg" hidden style="margin-top:8px"></p>
@@ -242,12 +321,20 @@ td.desc { width: 55%; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" defer></script>
 <script>
-/* ---- Fill these in once. They show on every invoice and in the WhatsApp message. ---- */
+/* ---- Fill these in once. They show on every quote/invoice and in the WhatsApp message. ---- */
 const FIRSTPAY_DETAILS = 'Send to 1-246-826-7291';
 const BANK_DETAILS = 'Bank details sent on request';
 
 const JOBLOG_URL = 'https://script.google.com/macros/s/AKfycbw5_xl9yI3Q2l4Ee71CpM4-N70tumBtamzFS7KRdpNx_m2LDRGWIpgIu-NKjifEkU9-/exec';
 const DEPOSIT_SHARE = 0.75;
+const QUOTE_DAYS = 14;          // quotes are valid this many days by default
+const HANDLING_SHARE = 0.15;    // added on top of materials we buy for trade jobs (James set 2026-12-05)
+/* Price when we bring the cleaning products, by clean type (James set 2026-12-05) */
+const PRODUCTS_PRICE = {
+  standard: { name: 'Standard clean', price: 25 },
+  deep: { name: 'Deep clean', price: 40 },
+  moveout: { name: 'Move-out clean', price: 40 }
+};
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -255,17 +342,22 @@ const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
 const money = n => 'BBD $' + r2(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const plain = n => r2(n).toFixed(2);
 const isPlaceholder = s => /^FILL IN/i.test(s);
+const picked = name => (document.querySelector('input[name="' + name + '"]:checked') || {}).value;
+const pick = (name, value) => { const r = document.querySelector('input[name="' + name + '"][value="' + value + '"]'); if (r) r.checked = true; };
 const logged = new Set();   // invoice numbers already sent to the sheet this session
 
-function newInvoiceNo(d = new Date()) {
-  return 'INV-' + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes());
-}
+function stamp(d) { return String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()); }
+function newInvoiceNo(d = new Date()) { return 'INV-' + stamp(d); }
+function newQuoteNo(d = new Date()) { return 'Q-' + stamp(d); }
 function todayISO(d = new Date()) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function plusDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return todayISO(d); }
 function niceDate(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
+const mode = () => picked('mode') || 'quote';
+const isQuote = () => mode() === 'quote';
 
 /* Same line parser as 246 Dispatch: "Key: value" per line, first one wins */
 function parse(text) {
@@ -285,75 +377,173 @@ function waNumber(phone) {
   return d;
 }
 
-/* ---------- Line items ---------- */
-function addItem(desc = '', qty = 1, price = '') {
+/* ---------- Line items (labour list and materials list share the same row) ---------- */
+function addRow(list, desc = '', qty = 1, price = '', placeholder = 'e.g. Deep clean, 3 bed') {
   const row = document.createElement('div');
   row.className = 'item';
-  row.innerHTML = '<input type="text" class="i-desc" placeholder="e.g. Deep clean, 3 bed">' +
-    '<input type="number" class="i-qty" min="0" step="any" inputmode="decimal">' +
-    '<input type="number" class="i-price" min="0" step="0.01" inputmode="decimal" placeholder="0.00">' +
+  row.innerHTML = '<input type="text" class="i-desc">' +
+    '<input type="number" class="i-qty" min="0" step="any" inputmode="decimal" aria-label="Quantity">' +
+    '<input type="number" class="i-price" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Unit price">' +
     '<button type="button" class="rm" title="Remove this line" aria-label="Remove this line">×</button>';
+  row.querySelector('.i-desc').placeholder = placeholder;
   row.querySelector('.i-desc').value = desc;
   row.querySelector('.i-qty').value = qty;
   row.querySelector('.i-price').value = price;
   row.querySelector('.rm').addEventListener('click', () => {
     row.remove();
-    if (!document.querySelector('#items .item:not(.item-head)')) addItem();
+    if (!list.querySelector('.item:not(.item-head)')) addRow(list, '', 1, '', placeholder);
     render();
   });
   row.addEventListener('input', render);
-  $('items').appendChild(row);
+  list.appendChild(row);
   return row;
 }
-function items() {
-  return [...document.querySelectorAll('#items .item:not(.item-head)')].map(r => ({
+const addItem = (d, q, p) => addRow($('items'), d, q, p);
+const addMat = (d, q, p) => addRow($('matItems'), d, q, p, 'e.g. Exterior paint, 5 gal');
+function rows(list) {
+  return [...list.querySelectorAll('.item:not(.item-head)')].map(r => ({
     desc: r.querySelector('.i-desc').value.trim(),
     qty: Number(r.querySelector('.i-qty').value) || 0,
     price: Number(r.querySelector('.i-price').value) || 0
   })).filter(i => i.desc || i.price);
 }
 
+/* Every priced line on the document, grouped */
+function lines() {
+  const out = rows($('items')).map(i => ({ ...i, group: 'Labour & services' }));
+  const job = picked('jobType');
+  if (job === 'trades' && picked('materials') === 'ours') {
+    const mats = rows($('matItems'));
+    mats.forEach(i => out.push({ ...i, group: 'Materials' }));
+    const sub = r2(mats.reduce((s, i) => s + i.qty * i.price, 0));
+    if (sub > 0) out.push({ desc: 'Materials handling (' + Math.round(HANDLING_SHARE * 100) + '%)', qty: 1, price: r2(sub * HANDLING_SHARE), group: 'Materials' });
+  }
+  if (job === 'cleaning' && picked('products') === 'ours') {
+    const t = PRODUCTS_PRICE[$('productsTier').value];
+    if (t) out.push({ desc: 'Cleaning products supplied (' + t.name + ')', qty: 1, price: t.price, group: 'Cleaning products' });
+  }
+  const travel = r2(Math.max(0, Number($('travel').value) || 0));
+  if (travel > 0) out.push({ desc: 'Travel / call-out', qty: 1, price: travel, group: 'Travel' });
+  return out;
+}
+
+/* Plain-language notes about who supplies what, plus the client's care notes */
+function extraNotes() {
+  const out = [];
+  const job = picked('jobType');
+  if (job === 'cleaning' && picked('products') === 'own') out.push('Client provides the cleaning products.');
+  if (job === 'cleaning' && picked('products') === 'ours') out.push('We bring the cleaning products.');
+  if (job === 'trades' && picked('materials') === 'client') out.push('Client buys the materials. We’ll send you a list before the job.');
+  if (job === 'trades' && picked('materials') === 'ours') out.push('We buy and bring the materials (itemised above).');
+  return out;
+}
+
 function state() {
-  const list = items();
+  const list = lines();
   const total = r2(list.reduce((s, i) => s + i.qty * i.price, 0));
-  const deposit = r2(Math.max(0, Number($('deposit').value) || 0));
+  const deposit = isQuote() ? 0 : r2(Math.max(0, Number($('deposit').value) || 0));
   return {
-    invoice: $('invNo').value.trim(), date: $('date').value, ref: $('ref').value.trim(),
+    mode: mode(), invoice: $('invNo').value.trim(), date: $('date').value, valid: $('validUntil').value, ref: $('ref').value.trim(),
     client: $('client').value.trim(), phone: $('phone').value.trim(), address: $('address').value.trim(),
-    notes: $('notes').value.trim(), items: list, total, deposit, balance: r2(total - deposit)
+    care: $('care').value.trim(), notes: $('notes').value.trim(), items: list, extras: extraNotes(),
+    total, deposit, balance: r2(total - deposit),
+    askDep: $('askDep').checked, depToBook: r2(total * DEPOSIT_SHARE)
   };
+}
+
+/* ---------- Mode and form visibility ---------- */
+function applyMode() {
+  const q = isQuote();
+  document.querySelectorAll('[data-mode]').forEach(el => { el.hidden = el.dataset.mode !== mode(); });
+  $('detailsTitle').textContent = q ? 'Quote details' : 'Invoice details';
+  $('noLabel').textContent = q ? 'Quote number' : 'Invoice number';
+  $('notesLabel').textContent = q ? 'Notes (shown on the quote)' : 'Notes (shown on the invoice)';
+  $('notes').placeholder = q ? 'e.g. Includes two coats on all walls.' : 'e.g. Balance due on completion. Thank you for choosing 246 Home Care.';
+  $('reset').textContent = q ? 'New quote' : 'New invoice';
+  $('modeNote').textContent = q
+    ? 'Send a quote first. When the client says yes, tap Turn into invoice and change any price that needs it.'
+    : 'Invoices ask for payment and are logged to the job sheet.';
+  $('actionNote').textContent = q
+    ? 'Download the PDF (or Share it straight into the chat on your phone), then Send on WhatsApp. Quotes are not logged to the sheet.'
+    : 'Download the PDF (or Share it straight into the chat on your phone), then Send on WhatsApp. Sending also logs the invoice once.';
+  // Keep the number's prefix in step with the mode
+  const no = $('invNo').value.trim();
+  if (q && !/^Q-/.test(no)) $('invNo').value = newQuoteNo();
+  if (!q && !/^INV-/.test(no)) $('invNo').value = newInvoiceNo();
+  render();
+}
+function applyJob() {
+  const job = picked('jobType');
+  $('productsBox').hidden = job !== 'cleaning';
+  $('materialsBox').hidden = job !== 'trades';
+  $('productsTierBox').hidden = picked('products') !== 'ours';
+  $('matWrap').hidden = picked('materials') !== 'ours';
+  render();
 }
 
 /* ---------- Preview ---------- */
 function render() {
-  const s = state();
+  const s = state(), q = s.mode === 'quote';
+  $('pWord').textContent = q ? 'QUOTE' : 'INVOICE';
+  $('pNoLbl').textContent = q ? 'Quote no.' : 'Invoice no.';
+  $('pToLbl').textContent = q ? 'Prepared for' : 'Bill to';
   $('pNo').textContent = s.invoice || '—';
   $('pDate').textContent = niceDate(s.date) || '—';
+  $('pValidBox').hidden = !q;
+  $('pValid').textContent = niceDate(s.valid) || '—';
   $('pRef').textContent = s.ref || '—';
   $('pClient').textContent = s.client || 'Client name';
   $('pPhone').textContent = s.phone;
   $('pAddress').textContent = s.address;
+
   const body = $('pItems');
   body.textContent = '';
   if (!s.items.length) {
     const tr = body.insertRow(); tr.className = 'empty-row';
     const td = tr.insertCell(); td.colSpan = 4; td.textContent = 'Add a line item';
   }
+  const groups = new Set(s.items.map(i => i.group));
+  let last = '';
   s.items.forEach(i => {
+    if (groups.size > 1 && i.group !== last) {
+      const g = body.insertRow(); g.className = 'group-row';
+      const td = g.insertCell(); td.colSpan = 4; td.textContent = i.group;
+      last = i.group;
+    }
     const tr = body.insertRow();
     const cells = [i.desc || '—', String(i.qty), money(i.price), money(i.qty * i.price)];
     cells.forEach((t, n) => { const td = tr.insertCell(); td.textContent = t; td.className = n ? 'num' : 'desc'; });
   });
+
+  // Who supplies what, and the client's care notes
+  const ex = $('pExtra');
+  ex.textContent = '';
+  s.extras.forEach(t => { const p = document.createElement('p'); p.textContent = t; ex.appendChild(p); });
+  if (s.care) { const p = document.createElement('p'); p.className = 'care'; p.textContent = 'We’ve noted: ' + s.care; ex.appendChild(p); }
+  ex.hidden = !ex.childNodes.length;
+
   $('pSub').textContent = money(s.total);
   $('pDep').textContent = s.deposit ? '− ' + money(s.deposit) : money(0);
   $('pBal').textContent = money(Math.max(0, s.balance));
-  $('pPaid').hidden = !(s.total > 0 && s.balance <= 0);
+  $('pPaid').hidden = q || !(s.total > 0 && s.balance <= 0);
+  $('pTotal').textContent = money(s.total);
+  $('pDepBook').hidden = !(q && s.askDep);
+  $('pDepBookAmt').textContent = money(s.depToBook);
+
+  $('pPayLbl').textContent = q ? 'To accept this quote' : 'How to pay (BBD)';
+  $('pAccept').hidden = !q;
+  $('pAccept').textContent = s.askDep
+    ? 'Reply YES on WhatsApp, then pay the ' + money(s.depToBook) + ' deposit to book your date.'
+    : 'Reply YES on WhatsApp and we’ll book your date.';
   $('pFirstPay').textContent = FIRSTPAY_DETAILS;
   $('pBank').textContent = BANK_DETAILS;
-  $('pPayRef').textContent = s.invoice || 'your invoice number';
+  $('pPayRef').textContent = s.invoice || (q ? 'your quote number' : 'your invoice number');
   $('pNotes').hidden = !s.notes;
   $('pNotes').textContent = s.notes;
-  document.title = s.invoice ? s.invoice + (s.client ? ' ' + s.client : '') : '246 Invoice';
+
+  const handling = s.items.find(i => /^Materials handling/.test(i.desc));
+  $('handlingCalc').textContent = handling ? 'Handling: ' + money(handling.price) : '';
+  document.title = s.invoice ? s.invoice + (s.client ? ' ' + s.client : '') : '246 Quotes & Invoices';
 }
 
 /* ---------- Paste to prefill ---------- */
@@ -365,11 +555,19 @@ function prefill() {
   set('ref', f['Job ref'], 'job ref');
   set('client', f['Name'], 'name');
   set('phone', f['Phone'], 'phone');
+  set('care', f['Care notes'], 'care notes');
   const addr = f['Address'] || f['Pickup address'];
   if (addr) set('address', addr + (f['Parish'] && !addr.includes(f['Parish']) ? ', ' + f['Parish'] : ''), 'address');
   // Start the first line with the booked service if the items are still empty
   const first = document.querySelector('#items .item:not(.item-head) .i-desc');
   if (f['Service'] && first && !first.value) { first.value = f['Service']; filled.push('first line'); }
+  // Pick the job type and clean type from the booking
+  const svc = ((f['Service'] || '') + ' ' + (f['Clean type'] || '') + ' ' + (f['Type'] || '')).toLowerCase();
+  if (/clean|refresh|villa/.test(svc)) {
+    pick('jobType', 'cleaning');
+    $('productsTier').value = /move/.test(svc) ? 'moveout' : /deep/.test(svc) ? 'deep' : 'standard';
+  } else if (/paint|plumb|electric|til(e|ing)|carpent|build|handyman|repair/.test(svc)) pick('jobType', 'trades');
+  applyJob();
   $('pasteNote').textContent = filled.length ? 'Filled in: ' + filled.join(', ') + '. Check them below.' : 'No booking lines found. Check you pasted the whole message.';
   render();
 }
@@ -381,7 +579,7 @@ function showMsg(kind, text) {
 }
 function problems(s) {
   const p = [];
-  if (!s.invoice) p.push('Add an invoice number.');
+  if (!s.invoice) p.push(s.mode === 'quote' ? 'Add a quote number.' : 'Add an invoice number.');
   if (!s.items.length || s.total <= 0) p.push('Add at least one line item with a price.');
   if (!s.client) p.push('Add the client’s name.');
   return p;
@@ -390,11 +588,12 @@ function problems(s) {
 function payload(s) {
   return {
     type: 'invoice', invoice: s.invoice, date: s.date, ref: s.ref, client: s.client, phone: s.phone, address: s.address,
-    items: s.items.map(i => i.desc + ' x ' + i.qty + ' @ ' + plain(i.price)).join('; '),
+    items: s.items.map(i => i.desc + ' x ' + i.qty + ' @ ' + plain(i.price)).join('; ') + (s.care ? '; Care notes: ' + s.care : ''),
     total: s.total, deposit: s.deposit, balance: Math.max(0, s.balance), status: 'Sent'
   };
 }
 async function logInvoice(s) {
+  if (s.mode !== 'invoice') return false;   // quotes are never logged
   logged.add(s.invoice);
   try {
     await fetch(JOBLOG_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload(s)) });
@@ -409,6 +608,18 @@ function waText(s) {
   const first = s.client.split(/\s+/)[0] || 'there';
   const how = ['CIBC 1stPay' + (isPlaceholder(FIRSTPAY_DETAILS) ? '' : ' (' + FIRSTPAY_DETAILS + ')'),
     'online banking' + (isPlaceholder(BANK_DETAILS) ? '' : ' (' + BANK_DETAILS + ')')];
+  if (s.mode === 'quote') {
+    const lines = ['Hi ' + first + ', here is your 246 Home Care quote ' + s.invoice + (s.ref ? ' for job ' + s.ref : '') + '.', '',
+      'Total: ' + money(s.total)];
+    if (s.askDep) lines.push('Deposit to book: ' + money(s.depToBook) + ' (75%)');
+    if (s.valid) lines.push('Valid until: ' + niceDate(s.valid));
+    if (s.care) lines.push('We’ve noted: ' + s.care);
+    lines.push('', s.askDep
+      ? 'Happy to go ahead? Reply YES, then pay the deposit by ' + how.join(' or ') + ' using ' + s.invoice + ' as the reference.'
+      : 'Happy to go ahead? Reply YES and we’ll book your date.');
+    lines.push('', 'Prices are confirmed from photos or a visit. If anything changes, we agree it with you first. PDF attached.');
+    return lines.join('\n');
+  }
   const lines = ['Hi ' + first + ', here is your 246 Home Care invoice ' + s.invoice + (s.ref ? ' for job ' + s.ref : '') + '.', '',
     'Total: ' + money(s.total)];
   if (s.deposit) lines.push('Deposit received: ' + money(s.deposit));
@@ -422,7 +633,7 @@ $('print').addEventListener('click', () => { render(); window.print(); });
 
 /* ---------- Real PDF file (works on phones, where Print often does nothing) ---------- */
 function pdfName(s) {
-  return ((s.invoice || 'Invoice') + (s.client ? ' ' + s.client : '')).replace(/[\\/:*?"<>|]+/g, '').trim() + '.pdf';
+  return ((s.invoice || (s.mode === 'quote' ? 'Quote' : 'Invoice')) + (s.client ? ' ' + s.client : '')).replace(/[\\/:*?"<>|]+/g, '').trim() + '.pdf';
 }
 async function makePdf() {
   if (!window.html2canvas || !window.jspdf) throw new Error('The PDF tools did not load. Check your connection and try again.');
@@ -492,6 +703,7 @@ $('sendWa').addEventListener('click', async () => {
   const num = waNumber(s.phone);
   const url = 'https://wa.me/' + num + '?text=' + encodeURIComponent(waText(s));
   window.open(url, '_blank', 'noopener');   // open first so the popup is not blocked
+  if (s.mode === 'quote') return showMsg(num ? 'ok' : 'warn', num ? 'WhatsApp opened with the quote. Attach the PDF and send.' : 'No phone number, so WhatsApp will ask you to pick the chat.');
   if (!num) showMsg('warn', 'No phone number, so WhatsApp will ask you to pick the chat.');
   if (!logged.has(s.invoice)) {
     const ok = await logInvoice(s);
@@ -507,28 +719,52 @@ $('logBtn').addEventListener('click', async () => {
   showMsg(ok ? 'ok' : 'warn', ok ? s.invoice + ' was sent to the job log.' : 'Logging failed. Check your connection and try again.');
 });
 
-$('newNo').addEventListener('click', () => { $('invNo').value = newInvoiceNo(); render(); });
-$('dep75').addEventListener('click', () => { const s = state(); $('deposit').value = plain(s.total * DEPOSIT_SHARE); render(); });
-$('addItem').addEventListener('click', () => { addItem().querySelector('.i-desc').focus(); render(); });
-$('reset').addEventListener('click', () => {
-  if (!confirm('Start a new invoice? This clears the form.')) return;
-  ['paste', 'ref', 'client', 'phone', 'address', 'deposit', 'notes'].forEach(id => { $(id).value = ''; });
-  document.querySelectorAll('#items .item:not(.item-head)').forEach(r => r.remove());
-  addItem(); init(); showMsg('', '');
-});
-$('paste').addEventListener('input', prefill);
-['invNo', 'date', 'ref', 'client', 'phone', 'address', 'deposit', 'notes'].forEach(id => $(id).addEventListener('input', render));
-
-function init() {
+/* Quote accepted: same lines, new invoice number, prices still editable */
+$('toInvoice').addEventListener('click', () => {
+  const s = state();
+  if (!s.items.length) return showMsg('warn', 'Add the quote lines first.');
+  pick('mode', 'invoice');
   $('invNo').value = newInvoiceNo();
   $('date').value = todayISO();
+  if (s.invoice && !$('notes').value.includes(s.invoice)) $('notes').value = ('Quote ' + s.invoice + '. ' + $('notes').value).trim();
+  applyMode();
+  showMsg('ok', 'Now an invoice. Change any price that moved, then add the deposit if it was paid' + (s.askDep ? ' (the 75% button fills it in).' : '.'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+$('newNo').addEventListener('click', () => { $('invNo').value = isQuote() ? newQuoteNo() : newInvoiceNo(); render(); });
+$('dep75').addEventListener('click', () => { const s = state(); $('deposit').value = plain(s.total * DEPOSIT_SHARE); render(); });
+$('addItem').addEventListener('click', () => { addItem().querySelector('.i-desc').focus(); render(); });
+$('addMat').addEventListener('click', () => { addMat().querySelector('.i-desc').focus(); render(); });
+$('reset').addEventListener('click', () => {
+  if (!confirm('Start a new ' + (isQuote() ? 'quote' : 'invoice') + '? This clears the form.')) return;
+  ['paste', 'ref', 'client', 'phone', 'address', 'deposit', 'notes', 'care', 'travel'].forEach(id => { $(id).value = ''; });
+  document.querySelectorAll('#items .item:not(.item-head), #matItems .item:not(.item-head)').forEach(r => r.remove());
+  pick('jobType', 'cleaning'); pick('products', 'own'); pick('materials', 'client'); $('askDep').checked = true;
+  addItem(); addMat(); init(); showMsg('', '');
+});
+$('paste').addEventListener('input', prefill);
+['invNo', 'date', 'validUntil', 'ref', 'client', 'phone', 'address', 'deposit', 'notes', 'care', 'travel', 'productsTier', 'askDep'].forEach(id => $(id).addEventListener('input', render));
+$('askDep').addEventListener('change', render);
+document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', applyMode));
+document.querySelectorAll('input[name="jobType"], input[name="products"], input[name="materials"]').forEach(r => r.addEventListener('change', applyJob));
+
+function init() {
+  $('invNo').value = isQuote() ? newQuoteNo() : newInvoiceNo();
+  $('date').value = todayISO();
+  $('validUntil').value = plusDays(QUOTE_DAYS);
   $('pasteNote').textContent = 'Nothing you paste leaves this page.';
   const unset = [['FIRSTPAY_DETAILS', FIRSTPAY_DETAILS], ['BANK_DETAILS', BANK_DETAILS]].filter(c => isPlaceholder(c[1])).map(c => c[0]);
   $('cfgWarn').hidden = !unset.length;
   $('cfgWarn').textContent = 'Payment details still need filling in: ' + unset.join(', ') + ' at the top of invoice.html.';
-  render();
+  applyMode();
+  applyJob();
 }
+Object.entries(PRODUCTS_PRICE).forEach(([k, v]) => {
+  const o = document.createElement('option'); o.value = k; o.textContent = v.name + ' (+$' + v.price + ')'; $('productsTier').appendChild(o);
+});
 addItem();
+addMat();
 init();
 </script>
 </body>
