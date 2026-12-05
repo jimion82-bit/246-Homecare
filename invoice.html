@@ -224,18 +224,23 @@ td.desc { width: 55%; }
 
     <div class="actions">
       <div class="row">
-        <button class="primary" id="print" type="button">Save PDF / Print</button>
+        <button class="primary" id="pdfBtn" type="button">Download PDF</button>
+        <button class="primary" id="shareBtn" type="button" hidden>Share PDF</button>
         <button class="wa" id="sendWa" type="button">Send on WhatsApp</button>
         <button class="ghost" id="logBtn" type="button">Log to sheet</button>
+        <button class="ghost" id="print" type="button">Print</button>
         <button class="ghost" id="reset" type="button">New invoice</button>
       </div>
-      <p class="note" style="margin-top:8px">Save the PDF first, then Send on WhatsApp and attach it in the chat. Sending also logs the invoice once.</p>
+      <p class="note" style="margin-top:8px">Download the PDF (or Share it straight into the chat on your phone), then Send on WhatsApp. Sending also logs the invoice once.</p>
+      <p class="warn" id="inAppWarn" hidden style="margin-top:8px">You opened this inside an app (WhatsApp, Instagram or Facebook), which can block saving files. Tap ⋮ or the share icon and choose “Open in Chrome” or “Open in Safari”.</p>
       <p class="warn" id="warn" hidden style="margin-top:8px"></p>
       <p class="ok" id="okMsg" hidden style="margin-top:8px"></p>
     </div>
   </section>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" defer></script>
 <script>
 /* ---- Fill these in once. They show on every invoice and in the WhatsApp message. ---- */
 const FIRSTPAY_DETAILS = 'Send to 1-246-826-7291';
@@ -414,6 +419,72 @@ function waText(s) {
 }
 
 $('print').addEventListener('click', () => { render(); window.print(); });
+
+/* ---------- Real PDF file (works on phones, where Print often does nothing) ---------- */
+function pdfName(s) {
+  return ((s.invoice || 'Invoice') + (s.client ? ' ' + s.client : '')).replace(/[\\/:*?"<>|]+/g, '').trim() + '.pdf';
+}
+async function makePdf() {
+  if (!window.html2canvas || !window.jspdf) throw new Error('The PDF tools did not load. Check your connection and try again.');
+  render();
+  // Draw a desktop-width copy so the PDF looks the same from a phone or a laptop
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff';
+  const copy = $('invoice').cloneNode(true);
+  copy.removeAttribute('id');
+  copy.style.cssText = 'box-shadow:none;border-radius:0';
+  box.appendChild(copy);
+  document.body.appendChild(box);
+  try {
+    await Promise.all([...copy.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const canvas = await html2canvas(copy, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 794 });
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+    const W = 210, H = 297, M = 10, w = W - 2 * M;
+    const h = canvas.height * w / canvas.width;
+    const img = canvas.toDataURL('image/jpeg', 0.92);
+    if (h <= H - 2 * M) pdf.addImage(img, 'JPEG', M, M, w, h);
+    else {
+      // Long invoice: slice the picture across pages
+      const sliceH = Math.floor(canvas.width * (H - 2 * M) / w);
+      for (let y = 0, page = 0; y < canvas.height; y += sliceH, page++) {
+        const part = document.createElement('canvas');
+        part.width = canvas.width; part.height = Math.min(sliceH, canvas.height - y);
+        part.getContext('2d').drawImage(canvas, 0, -y);
+        if (page) pdf.addPage();
+        pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', M, M, w, part.height * w / canvas.width);
+      }
+    }
+    return pdf.output('blob');
+  } finally { box.remove(); }
+}
+async function withPdf(btn, fn) {
+  const s = state(), p = problems(s);
+  if (p.length) return showMsg('warn', p.join(' '));
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Making PDF…';
+  try { await fn(await makePdf(), pdfName(s), s); }
+  catch (e) { if (e && e.name !== 'AbortError') showMsg('warn', (e && e.message) || 'Could not make the PDF. Try Print instead.'); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+$('pdfBtn').addEventListener('click', () => withPdf($('pdfBtn'), (blob, name) => {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  showMsg('ok', name + ' saved to your Downloads. Now press Send on WhatsApp and attach it.');
+}));
+$('shareBtn').addEventListener('click', () => withPdf($('shareBtn'), async (blob, name) => {
+  const file = new File([blob], name, { type: 'application/pdf' });
+  await navigator.share({ files: [file], title: name });
+  showMsg('ok', name + ' shared.');
+}));
+try {
+  const probe = new File(['x'], 'x.pdf', { type: 'application/pdf' });
+  $('shareBtn').hidden = !(navigator.canShare && navigator.canShare({ files: [probe] }) && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+} catch (e) {}
+$('inAppWarn').hidden = !/FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(navigator.userAgent);
 
 $('sendWa').addEventListener('click', async () => {
   const s = state(), p = problems(s);
