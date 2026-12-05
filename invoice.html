@@ -114,6 +114,22 @@ td.desc { width: 55%; }
 .inv-extra { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--paper); font-size: 13.5px; }
 .inv-extra p { margin: 2px 0; }
 .inv-extra .care { color: #8A3B00; font-weight: 700; }
+.saved { margin: 0 0 14px; border: 2px solid var(--line); border-radius: 14px; background: #fff; }
+.saved > summary { cursor: pointer; padding: 12px 14px; font-weight: 800; color: var(--ultra, #00267F); list-style: none; display: flex; justify-content: space-between; gap: 8px; }
+.saved > summary::-webkit-details-marker { display: none; }
+.saved > summary::after { content: "Show"; font-weight: 700; font-size: 13px; color: var(--muted); }
+.saved[open] > summary::after { content: "Hide"; }
+.saved-body { padding: 0 14px 14px; }
+.saved-body input[type="search"] { width: 100%; margin-bottom: 8px; }
+.saved-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; max-height: 340px; overflow: auto; }
+.saved-list li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #F2F6FB; font-size: 14px; }
+.saved-list li.current { outline: 2px solid var(--ultra, #00267F); }
+.saved-list .who { flex: 1; min-width: 0; }
+.saved-list .who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.saved-list .who span { font-size: 12.5px; color: var(--muted); }
+.saved-list .tag { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #FFF4D1; color: #8A3B00; white-space: nowrap; }
+.saved-list .tag.sent { background: #DDF5E6; color: #0B6B35; }
+.saved-list button { padding: 6px 10px; font-size: 13px; }
 .small-print { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
 
 /* ---------- Form extras: mode switch, choices ---------- */
@@ -172,6 +188,16 @@ select { width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-
       <label><input type="radio" name="mode" value="invoice"><span>Invoice</span></label>
     </div>
     <p class="note" id="modeNote"></p>
+
+    <details class="saved" id="savedBox">
+      <summary><span>Saved quotes &amp; invoices (<span id="savedCount">0</span>)</span></summary>
+      <div class="saved-body">
+        <input type="search" id="savedFind" placeholder="Search by name, number or job ref" aria-label="Search saved quotes and invoices">
+        <ul class="saved-list" id="savedList"></ul>
+        <div class="row"><button class="ghost small" id="savedCsv" type="button">Download list (CSV)</button></div>
+        <p class="note" style="margin-top:8px">Everything you make here saves itself on this phone or computer, in this browser. Tap Open to bring one back. Another device keeps its own list, so make quotes on one device, and download the list now and then as a backup.</p>
+      </div>
+    </details>
 
     <h2><span class="step">1</span>Paste the booking (optional)</h2>
     <textarea id="paste" placeholder="Paste the client's WhatsApp booking message here. It fills in the job ref, name, phone, address and care notes."></textarea>
@@ -748,6 +774,7 @@ $('toInvoice').addEventListener('click', () => {
   $('date').value = todayISO();
   if (s.invoice && !$('notes').value.includes(s.invoice)) $('notes').value = ('Quote ' + s.invoice + '. ' + $('notes').value).trim();
   applyMode();
+  saveDoc();
   showMsg('ok', 'Now an invoice. Change any price that moved, then add the deposit if it was paid' + (s.askDep ? ' (the 75% button fills it in).' : '.'));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
@@ -763,11 +790,100 @@ $('reset').addEventListener('click', () => {
   pick('jobType', 'cleaning'); pick('products', 'own'); pick('materials', 'client'); $('askDep').checked = true;
   addItem(); addMat(); init(); showMsg('', '');
 });
-$('paste').addEventListener('input', prefill);
+$('paste').addEventListener('input', () => { prefill(); autoSave(); });
 ['invNo', 'date', 'validUntil', 'ref', 'client', 'phone', 'address', 'deposit', 'notes', 'care', 'travel', 'productsTier', 'askDep'].forEach(id => $(id).addEventListener('input', render));
 $('askDep').addEventListener('change', render);
 document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', applyMode));
 document.querySelectorAll('input[name="jobType"], input[name="products"], input[name="materials"]').forEach(r => r.addEventListener('change', applyJob));
+
+/* ---------- Saved quotes & invoices (kept in this browser) ---------- */
+const STORE = '246-docs-v1';
+const FIELDS = ['invNo', 'date', 'validUntil', 'ref', 'client', 'phone', 'address', 'deposit', 'notes', 'care', 'travel', 'productsTier'];
+const RADIOS = ['mode', 'jobType', 'products', 'materials'];
+const loadDocs = () => { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { return []; } };
+const storeDocs = list => { try { localStorage.setItem(STORE, JSON.stringify(list.slice(0, 300))); return true; } catch (e) { return false; } };
+const rowVals = list => [...list.querySelectorAll('.item:not(.item-head)')].map(r => [r.querySelector('.i-desc').value, r.querySelector('.i-qty').value, r.querySelector('.i-price').value]).filter(v => v[0].trim() || v[2]);
+function snapshot() {
+  const st = state(), fields = {}, radios = {};
+  FIELDS.forEach(id => { fields[id] = $(id).value; });
+  RADIOS.forEach(n => { radios[n] = picked(n); });
+  return { no: st.invoice, mode: st.mode, client: st.client, ref: st.ref, total: st.total, date: st.date, fields, radios,
+    askDep: $('askDep').checked, items: rowVals($('items')), mats: rowVals($('matItems')) };
+}
+/* Save the form under its number. status only ever moves forward: Draft -> PDF saved -> Sent -> Logged */
+const RANK = { Draft: 0, 'PDF saved': 1, Sent: 2, Logged: 3 };
+function saveDoc(status) {
+  const snap = snapshot();
+  if (!snap.no || !snap.client || !snap.items.length) return;   // nothing worth keeping yet
+  const list = loadDocs(), i = list.findIndex(d => d.no === snap.no), old = i >= 0 ? list[i] : null;
+  const keep = old && RANK[old.status] > RANK[status || 'Draft'] ? old.status : (status || (old ? old.status : 'Draft'));
+  const doc = Object.assign(snap, { status: keep, saved: new Date().toISOString() });
+  if (i >= 0) list.splice(i, 1);
+  list.unshift(doc);
+  storeDocs(list);
+  showSaved();
+}
+let saveTimer = 0;
+const autoSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveDoc(), 700); };
+function openDoc(no) {
+  const d = loadDocs().find(x => x.no === no);
+  if (!d) return;
+  RADIOS.forEach(n => { if (d.radios[n]) pick(n, d.radios[n]); });
+  document.querySelectorAll('#items .item:not(.item-head), #matItems .item:not(.item-head)').forEach(r => r.remove());
+  (d.items.length ? d.items : [['', 1, '']]).forEach(v => addItem(v[0], v[1], v[2]));
+  (d.mats.length ? d.mats : [['', 1, '']]).forEach(v => addMat(v[0], v[1], v[2]));
+  FIELDS.forEach(id => { if (d.fields[id] != null) $(id).value = d.fields[id]; });
+  $('askDep').checked = !!d.askDep;
+  $('paste').value = '';
+  if (d.status === 'Logged') logged.add(d.no);
+  applyMode(); applyJob();
+  showSaved();
+  showMsg('ok', 'Opened ' + d.no + ' for ' + d.client + '. Changes save automatically.');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function deleteDoc(no) {
+  if (!confirm('Delete ' + no + ' from this list? This can’t be undone.')) return;
+  storeDocs(loadDocs().filter(d => d.no !== no));
+  showSaved();
+}
+function showSaved() {
+  const all = loadDocs(), q = $('savedFind').value.trim().toLowerCase(), cur = $('invNo').value.trim();
+  $('savedCount').textContent = all.length;
+  const list = $('savedList'); list.textContent = '';
+  const shown = all.filter(d => !q || [d.no, d.client, d.ref].join(' ').toLowerCase().includes(q));
+  if (!shown.length) { const li = document.createElement('li'); li.textContent = all.length ? 'Nothing matches that search.' : 'Nothing saved yet. Quotes and invoices appear here as soon as they have a client name and a priced line.'; list.appendChild(li); return; }
+  shown.forEach(d => {
+    const li = document.createElement('li'); if (d.no === cur) li.className = 'current';
+    const who = document.createElement('div'); who.className = 'who';
+    const b = document.createElement('b'); b.textContent = d.client + ' · ' + money(d.total);
+    const sp = document.createElement('span'); sp.textContent = (d.mode === 'quote' ? 'Quote ' : 'Invoice ') + d.no + (d.ref ? ' · ' + d.ref : '') + ' · ' + niceDate(d.date);
+    who.append(b, sp);
+    const tag = document.createElement('span'); tag.className = 'tag' + (RANK[d.status] >= 2 ? ' sent' : ''); tag.textContent = d.status;
+    const op = document.createElement('button'); op.type = 'button'; op.className = 'ghost'; op.textContent = 'Open'; op.addEventListener('click', () => openDoc(d.no));
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'ghost'; del.textContent = 'Delete'; del.setAttribute('aria-label', 'Delete ' + d.no); del.addEventListener('click', () => deleteDoc(d.no));
+    li.append(who, tag, op, del); list.appendChild(li);
+  });
+}
+function savedCsv() {
+  const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const head = ['Type', 'Number', 'Date', 'Client', 'Phone', 'Address', 'Job ref', 'Lines', 'Total BBD', 'Status', 'Last saved'];
+  const rowsOut = loadDocs().map(d => [d.mode, d.no, d.date, d.client, d.fields.phone, d.fields.address, d.ref,
+    d.items.map(v => v[0] + ' x ' + v[1] + ' @ ' + v[2]).join('; '), plain(d.total), d.status, d.saved.slice(0, 16).replace('T', ' ')].map(esc).join(','));
+  const blob = new Blob([[head.map(esc).join(',')].concat(rowsOut).join('\r\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '246 quotes and invoices ' + todayISO() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('savedFind').addEventListener('input', showSaved);
+$('savedCsv').addEventListener('click', savedCsv);
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#form') && e.target.id !== 'savedFind' && e.target.id !== 'paste') autoSave(); });
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#form') && e.target.id !== 'savedFind') autoSave(); });
+['pdfBtn', 'shareBtn'].forEach(id => $(id).addEventListener('click', () => saveDoc('PDF saved')));
+$('sendWa').addEventListener('click', () => {
+  if (problems(state()).length) return;
+  saveDoc('Sent');
+  setTimeout(() => { if (logged.has($('invNo').value.trim())) saveDoc('Logged'); }, 1500);   // invoices log to the sheet when sent
+});
+$('logBtn').addEventListener('click', () => setTimeout(() => { if (logged.has($('invNo').value.trim())) saveDoc('Logged'); }, 1500));
 
 function init() {
   $('invNo').value = isQuote() ? newQuoteNo() : newInvoiceNo();
@@ -786,6 +902,7 @@ Object.entries(PRODUCTS_PRICE).forEach(([k, v]) => {
 addItem();
 addMat();
 init();
+showSaved();
 </script>
 </body>
 </html>
