@@ -516,7 +516,7 @@ dialog .chips { margin-top: 4px; }
 .trades-strip b { display: inline-block; padding: 2px 8px; margin: 2px 0; border-radius: 999px; background: var(--gold); color: var(--ultra); font-weight: 800; }
 html.dusk .trades-strip { color: #fff; text-shadow: 0 2px 10px rgba(0,10,40,.45); }
 .xmas { pointer-events: auto; position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; padding: 9px 14px 9px 12px; border-radius: 14px; background: #B3122E; color: #fff; font-weight: 700; font-size: 14px; line-height: 1.3; text-decoration: none; box-shadow: 0 8px 22px rgba(120,0,20,.35); border: 2px solid var(--gold); cursor: pointer; }
-.xmas:hover, .xmas:focus-visible { background: #C8183A; }
+.xmas-box { display: flex; margin: 4px 0 10px; cursor: default; box-shadow: none; }
 .xmas b { color: var(--gold); }
 .xmas .bulbs { display: inline-flex; gap: 4px; flex: none; }
 .xmas .bulbs i { width: 9px; height: 12px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; display: block; animation: twinkle 1.6s ease-in-out infinite; }
@@ -862,9 +862,8 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
       <div class="logo-text"><b>246 Home Care</b><span>Everything your home needs, one call away.</span></div>
     </div>
     <h1>Cleaning, repairs &amp; trades. <em>Islandwide.</em></h1>
-    <p class="lede">Build your house and see your cleaning or yard price in seconds. Painting, plumbing and other trades get a free site visit and a written quote.</p>
+    <p class="lede">Build your house and see your cleaning or yard price in seconds. Painting, plumbing and other trades get a free written quote, from your photos or a site visit.</p>
     <p class="trades-strip">Now booking: <b>Painting</b> · <b>Electrical</b> · <b>Plumbing</b> · <b>Tiling</b> · <b>Carpentry &amp; Building</b> · <b>Light installation</b></p>
-    <a class="xmas" id="xmas" href="?service=trades&amp;job=lights" hidden><span class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><b>Christmas lights, put up for you.</b> Roof lines, windows, trees and gardens. Free site visit &rarr;</span></a>
   </header>
 
   <div class="quick" role="group" aria-label="Contact 246 Home Care">
@@ -997,6 +996,7 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
       <div class="single-stepper" data-job="ac"><span class="label" id="lbl-acUnits">Number of AC units</span>
         <div class="stepper-box" data-key="acUnits" role="group" aria-labelledby="lbl-acUnits"><button type="button" data-d="-1" aria-label="Fewer units">&minus;</button><output>1</output><button type="button" data-d="1" aria-label="More units">+</button></div></div>
       <p class="svc-note" data-job="ac">Price per unit for a full service. Gas top-ups and repairs are priced on the day, before any extra work.</p>
+      <div data-job="lights"><div class="xmas xmas-box" data-xmas hidden><span class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><b>Christmas lights, put up for you.</b> Roof lines, windows, trees and gardens. Tick take-down too and we come back in January.</span></div></div>
       <div class="chips" role="group" aria-label="Lights to install" data-job="lights">
         <label class="chip"><input type="checkbox" name="lightKind" value="Christmas lights" checked><span>Christmas lights</span></label>
         <label class="chip"><input type="checkbox" name="lightKind" value="Take-down in January"><span>Take them down in January</span></label>
@@ -1046,7 +1046,8 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
         <label class="label" for="otherJob">What do you need done?</label>
         <textarea id="otherJob" rows="3" placeholder="e.g. Fix a fence, mount a TV, put up shelves"></textarea>
       </div>
-      <p class="svc-note" data-job="painting electrical plumbing tiling carpentry lights">Book a free site visit. We look at the job, measure up and send you a written quote before any work starts. Materials are priced in your quote.</p>
+      <p class="svc-note" data-job="painting tiling carpentry lights">Send us photos for a quick written quote, or book a free site visit and we measure up. You get the price before any work starts. Materials are priced in your quote.</p>
+      <p class="svc-note" data-job="electrical plumbing">Book a free site visit. We look at the job, measure up and send you a written quote before any work starts. Materials are priced in your quote.</p>
       <p class="svc-note" data-job="appliances handyman other">Book a free discovery call. We talk through the job, look at your photos and give you a price before any work starts.</p>
     </div>
 
@@ -1223,7 +1224,7 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
           <h3>Can I save with regular visits?</h3>
           <p>Book biweekly or more and you save 10% on cleaning, windows, landscaping, pressure washing, patio and laundry.</p>
           <h3>Do you do trades and building work?</h3>
-          <p>Yes. Our trades team handles painting, electrical, plumbing, tiling, carpentry and building jobs. Pick Trades &amp; Building, tell us about the job and book a free site visit. We send a written quote, and a 75% deposit is due before work starts.</p>
+          <p>Yes. Our trades team handles painting, electrical, plumbing, tiling, carpentry and building jobs. Pick Trades &amp; Building and tell us about the job. Painting, tiling, carpentry and light installation can be quoted from your photos; electrical and plumbing get a free site visit. We send a written quote, and a 75% deposit is due before work starts.</p>
           <h3>What if my job isn't listed?</h3>
           <p>Fencing, roofing, mounting a TV? <button type="button" class="join-link" data-other>Request it here</button> and we'll call you to talk it through.</p>        </div>
       </details>
@@ -1484,6 +1485,8 @@ const SERVICES = {
 };
 const LOAD_NAMES = { small: 'Small load (a few items)', medium: 'Medium load (about a room)', full: 'Full truck' };
 const TRADES = ['painting', 'electrical', 'plumbing', 'tiling', 'carpentry', 'lights'];
+const PHOTO_JOBS = ['painting', 'tiling', 'carpentry', 'lights'];   // trades we can price from photos as well as a site visit
+const photoQuote = s => s.service === 'trades' && PHOTO_JOBS.includes(s.job);
 const CAR_PKGS = { exterior: 'Exterior wash', interior: 'Wash + interior', detail: 'Full detail' };
 const RECURRING = new Set(['cleaning', 'windows', 'landscaping', 'pressure', 'patio']);   // laundry has its own "How often?"
 
@@ -1626,7 +1629,8 @@ case 'windows': {
       if (s.job === 'lights') details.push('Lights: ' + (s.lightKinds.join(', ') || 'To discuss at the site visit'));
       if (job.trade) {
         details.push('Job details: ' + ((s.tradeJob || '').trim() || 'To discuss at the site visit'));
-        return { quote: true, quoteText: 'Quote after site visit', low: 0, high: 0, rows: [['Price', 'Written quote after a free site visit'], ['Materials', 'Priced in your quote'], ['Deposit', '75% before work starts']], details, recurringApplies: false };
+        const ph = photoQuote(s);
+        return { quote: true, quoteText: ph ? 'Quote after site visit or photos' : 'Quote after site visit', low: 0, high: 0, rows: [['Price', ph ? 'Written quote from your photos or a free site visit' : 'Written quote after a free site visit'], ['Materials', 'Priced in your quote'], ['Deposit', '75% before work starts']], details, recurringApplies: false };
       }
       return { quote: true, low: 0, high: 0, rows: [['Price', 'Given after a discovery call'], ['Parts and materials', 'At cost']], details, recurringApplies: false };
     }
@@ -1801,8 +1805,8 @@ function refreshUI() {
   $('recurringRow').classList.toggle('off', blocked);
   $('recurringText').textContent = blocked ? 'Recurring is not available on a Move-Out' : 'Book biweekly or more';
 
-  $('book').textContent = quoteMode ? (s.service === 'packages' ? 'Book a Walkthrough' : s.service === 'trades' ? 'Book a Free Site Visit' : 'Book a Discovery Call') : meta.book;
-  $('priceUnit').innerHTML = quoteMode ? 'Free visit<br>no obligation' : (e.unit || meta.unit);
+  $('book').textContent = quoteMode ? (s.service === 'packages' ? 'Book a Walkthrough' : s.service === 'trades' ? (photoQuote(s) ? 'Get My Free Quote' : 'Book a Free Site Visit') : 'Book a Discovery Call') : meta.book;
+  $('priceUnit').innerHTML = quoteMode ? (photoQuote(s) ? 'Free quote<br>no obligation' : 'Free visit<br>no obligation') : (e.unit || meta.unit);
   if (tot && qItems.length > 1) {
     $('book').textContent = 'Book ' + qItems.length + ' Services';
     $('priceUnit').innerHTML = quoteMode ? 'Free visit<br>no obligation' : tot.low ? 'BBD total<br>' + qItems.length + ' services' : tot.wLow ? 'BBD per week' : 'BBD per month';
@@ -1818,7 +1822,7 @@ function refreshUI() {
 
   const fine = 'This is an estimate based on the information provided. Final price will be confirmed upon photo review or on-site walkthrough prior to booking.';
   $('fine').textContent = $('fineMobile').textContent = $('dlgFine').textContent =
-    quoteMode ? (s.service === 'trades' ? 'We visit, measure up and send a written quote, so you know the full cost before any work starts. A 75% deposit is due before work begins.' : 'We price this job after a short discovery call, so you know the cost before any work starts. Parts and materials are extra, at cost.')
+    quoteMode ? (photoQuote(s) ? 'We quote from your photos, or visit and measure up, and send a written quote, so you know the full cost before any work starts. A 75% deposit is due before work begins.' : s.service === 'trades' ? 'We visit, measure up and send a written quote, so you know the full cost before any work starts. A 75% deposit is due before work begins.' : 'We price this job after a short discovery call, so you know the cost before any work starts. Parts and materials are extra, at cost.')
     : e.high > PRICING.walkthroughOver && !isWeekly(e) ? fine + ' Jobs at this level get a quick walkthrough with us first.' : fine;
   $('fine').textContent += ' A travel / call-out fee may apply depending on your location. It is shown on your quote.';
 
@@ -2104,7 +2108,7 @@ $('book').addEventListener('click', () => {
   const e = estimate(state), truck = state.service === 'truck';
   $('dlgTitle').textContent = state.service === 'cleaning' ? 'Book your cleaning' : 'Book ' + SERVICES[state.service].name;
   $('dlgSub').textContent = e.quote
-    ? (state.service === 'packages' ? PACKAGES[state.pkg].name + '. Priced after a walkthrough' : state.service === 'trades' ? PRICING.repairs[state.job].name + '. Written quote after a free site visit' : PRICING.repairs[state.job].name + '. Price given after a discovery call')
+    ? (state.service === 'packages' ? PACKAGES[state.pkg].name + '. Priced after a walkthrough' : state.service === 'trades' ? PRICING.repairs[state.job].name + (photoQuote(state) ? '. Written quote from your photos or a free site visit' : '. Written quote after a free site visit') : PRICING.repairs[state.job].name + '. Price given after a discovery call')
     : serviceLabel(state) + '. Estimate ' + (e.low === e.high ? money(e.low) : money(e.low) + ' – ' + money(e.high)) + ' ' + (e.unit || 'BBD');
   $('dropoffField').hidden = !truck;
   $('addrLabel').textContent = truck ? 'Pickup address' : 'Address';
@@ -2192,7 +2196,7 @@ function serviceLines(s, e) {
 }
 function estimateLine(s, e) {
   return e.quote
-    ? (s.service === 'packages' ? 'Estimate: Please arrange a walkthrough and give me a price.' : s.service === 'trades' ? 'Estimate: Please arrange a site visit and send me a written quote.' : 'Estimate: Please call me to discuss the job and give me a price.')
+    ? (s.service === 'packages' ? 'Estimate: Please arrange a walkthrough and give me a price.' : s.service === 'trades' ? (photoQuote(s) ? 'Estimate: Please send me a written quote from my photos, or arrange a site visit.' : 'Estimate: Please arrange a site visit and send me a written quote.') : 'Estimate: Please call me to discuss the job and give me a price.')
     : 'Estimate: BBD ' + (e.low === e.high ? money(e.low) : money(e.low) + ' - ' + money(e.high)) + (e.unit ? ' ' + e.unit.replace('BBD ', '') : '');
 }
 const bbd = (a, b) => 'BBD ' + (a === b ? money(a) : money(a) + ' - ' + money(b));
@@ -2245,7 +2249,7 @@ function bookingMessage(d) {
   ].concat(e.details);
   if (RECURRING.has(s.service)) lines.push('Frequency: ' + (e.recurringApplies ? 'Biweekly or more' : 'One visit'));
   lines.push(e.quote
-      ? (s.service === 'packages' ? 'Estimate: Please arrange a walkthrough and give me a price.' : s.service === 'trades' ? 'Estimate: Please arrange a site visit and send me a written quote.' : 'Estimate: Please call me to discuss the job and give me a price.')
+      ? (s.service === 'packages' ? 'Estimate: Please arrange a walkthrough and give me a price.' : s.service === 'trades' ? (photoQuote(s) ? 'Estimate: Please send me a written quote from my photos, or arrange a site visit.' : 'Estimate: Please arrange a site visit and send me a written quote.') : 'Estimate: Please call me to discuss the job and give me a price.')
       : 'Estimate: BBD ' + (e.low === e.high ? money(e.low) : money(e.low) + ' - ' + money(e.high)) + (e.unit ? ' ' + e.unit.replace('BBD ', '') : ''),
     '',
     'Name: ' + d.name.trim(),
