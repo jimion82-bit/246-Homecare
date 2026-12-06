@@ -407,6 +407,8 @@ dialog .chips { margin-top: 4px; }
 .single-stepper .stepper-box { width: 150px; }
 .acre { font-size: 13px; color: var(--mist); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hh-freq { margin-top: 12px; display: grid; gap: 8px; }
+.hh-freq .chips label { cursor: pointer; }
 .chip { position: relative; cursor: pointer; }
 .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .chip span { display: block; padding: 7px 12px; border-radius: 999px; background: var(--ultra-soft); font-size: 13px; font-weight: 600; }
@@ -999,7 +1001,18 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
         <label class="chip"><input type="checkbox" name="task" value="Errands"><span>Errands</span></label>
         <label class="chip"><input type="checkbox" name="task" value="Furniture assembly"><span>Furniture assembly</span></label>
       </div>
-      <p class="svc-note" data-job="homehelp">Not sure how long? Leave it at 2 hours and tell us what you need when you book.</p>
+      <div data-job="homehelp"><div class="hh-freq" id="hhFreqBox" hidden>
+        <span class="label" id="lbl-hhFreq">How often?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="lbl-hhFreq">
+          <label class="chip"><input type="radio" name="hhFreq" value="once" checked><span>One time</span></label>
+          <label class="chip"><input type="radio" name="hhFreq" value="weekly"><span>Weekly</span></label>
+          <label class="chip"><input type="radio" name="hhFreq" value="daily"><span>Daily</span></label>
+          <label class="chip"><input type="radio" name="hhFreq" value="custom"><span>Choose days a week</span></label>
+        </div>
+        <div class="single-stepper" id="hhDaysRow" hidden><span class="label" id="lbl-hhDays">Days a week</span>
+          <div class="stepper-box" data-key="hhDays" role="group" aria-labelledby="lbl-hhDays"><button type="button" data-d="-1" aria-label="Fewer days">&minus;</button><output>3</output><button type="button" data-d="1" aria-label="More days">+</button></div></div>
+      </div></div>
+      <p class="svc-note" data-job="homehelp" id="hhNote">Not sure how long? Leave it at 2 hours and tell us what you need when you book.</p>
       <div class="other-job" data-job="painting electrical plumbing tiling carpentry">
         <label class="label" for="tradeJob">Tell us about the job (optional)</label>
         <textarea id="tradeJob" rows="3" placeholder="e.g. Paint 3 bedrooms and the living room, replace 2 exterior doors, add outdoor lights"></textarea>
@@ -1015,6 +1028,19 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
     <div class="group" data-for="laundry">
       <div class="single-stepper"><span class="label" id="lbl-loads">Loads</span>
         <div class="stepper-box" data-key="loads" role="group" aria-labelledby="lbl-loads"><button type="button" data-d="-1" aria-label="Fewer loads">&minus;</button><output>2</output><button type="button" data-d="1" aria-label="More loads">+</button></div></div>
+      <div class="hh-freq">
+        <span class="label" id="lbl-laFreq">How often?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="lbl-laFreq">
+          <label class="chip"><input type="radio" name="laFreq" value="once" checked><span>One pickup</span></label>
+          <label class="chip"><input type="radio" name="laFreq" value="biweekly"><span>Every 2 weeks</span></label>
+          <label class="chip"><input type="radio" name="laFreq" value="weekly"><span>Weekly</span></label>
+          <label class="chip"><input type="radio" name="laFreq" value="daily"><span>Daily</span></label>
+          <label class="chip"><input type="radio" name="laFreq" value="custom"><span>Choose pickups a week</span></label>
+        </div>
+        <div class="single-stepper" id="laDaysRow" hidden><span class="label" id="lbl-laDays">Pickups a week</span>
+          <div class="stepper-box" data-key="laDays" role="group" aria-labelledby="lbl-laDays"><button type="button" data-d="-1" aria-label="Fewer pickups">&minus;</button><output>3</output><button type="button" data-d="1" aria-label="More pickups">+</button></div></div>
+        <p class="svc-note" id="laNote">Repeat pickups save 10%.</p>
+      </div>
     </div>
 
     <fieldset class="group" data-for="packages">
@@ -1385,7 +1411,7 @@ const SERVICES = {
 };
 const LOAD_NAMES = { small: 'Small load (a few items)', medium: 'Medium load (about a room)', full: 'Full truck' };
 const TRADES = ['painting', 'electrical', 'plumbing', 'tiling', 'carpentry'];
-const RECURRING = new Set(['cleaning', 'windows', 'landscaping', 'pressure', 'patio', 'laundry']);
+const RECURRING = new Set(['cleaning', 'windows', 'landscaping', 'pressure', 'patio']);   // laundry has its own "How often?"
 
 const roundTo5 = n => Math.round(n / 5) * 5;
 const money = n => '$' + Math.round(n).toLocaleString('en-US');
@@ -1396,6 +1422,24 @@ const cap = w => w[0].toUpperCase() + w.slice(1);
 const recurringAllowed = s => RECURRING.has(s.service) && !(s.service === 'cleaning' && s.tier === 'moveout');
 const sizeFactor = (size, anchor) => PRICING.sizeFixedShare + PRICING.sizeScaledShare * (size / anchor);
 
+/* Laundry on a schedule */
+function laundryPerWeek(s) { return { weekly: 1, daily: 7, custom: s.laDays }[s.laFreq] || 0; }
+function laundryFreqText(s) {
+  const n = laundryPerWeek(s);
+  if (s.laFreq === 'biweekly') return 'Every 2 weeks';
+  if (!n) return 'One pickup';
+  return n === 7 ? 'Daily (7 pickups a week)' : n === 1 ? 'Weekly (1 pickup a week)' : n + ' pickups a week';
+}
+/* Home help on a schedule: only dog walking and errands repeat */
+const repeatable = s => s.tasks.includes('Dog walking') || s.tasks.includes('Errands');
+function homeHelpDays(s) {
+  if (s.job !== 'homehelp' || !repeatable(s)) return 0;
+  return { once: 0, weekly: 1, daily: 7, custom: s.hhDays }[s.hhFreq] || 0;
+}
+function freqText(s) {
+  const d = homeHelpDays(s);
+  return d === 7 ? 'Daily (7 days a week)' : d === 1 ? 'Weekly (1 day a week)' : d + ' days a week';
+}
 function homeLine(s) {
   return n0(s.sqft) + ' sq ft, ' + s.floors + ' floor' + (s.floors > 1 ? 's' : '') + ', ' + s.beds + ' bed, ' + s.baths + ' bath';
 }
@@ -1475,6 +1519,14 @@ case 'windows': {
       if (s.job === 'homehelp') {
         const hrs = s.hours + ' hour' + (s.hours > 1 ? 's' : '');
         low = job.hourLow * s.hours; high = job.hourHigh * s.hours;
+        const days = homeHelpDays(s);
+        if (days) {   // dog walking / errands on a schedule: priced per week
+          rows.push([hrs + ' a visit × ' + span(job.hourLow, job.hourHigh), span(low, high)]);
+          rows.push([freqText(s), '× ' + days]);
+          details.push('Estimated time: ' + hrs + ' per visit', 'Frequency: ' + freqText(s), 'Tasks: ' + (s.tasks.join(', ') || 'To discuss'));
+          rows.push(['Rounded to the nearest $5', '']);
+          return { low: roundTo5(low * days), high: roundTo5(high * days), rows, details, recurringApplies: false, unit: 'BBD per week' };
+        }
         rows.push([hrs + ' × ' + span(job.hourLow, job.hourHigh), span(low, high)]);
         details.push('Estimated time: ' + hrs, 'Tasks: ' + (s.tasks.join(', ') || 'To discuss'));
         break;
@@ -1495,9 +1547,16 @@ case 'windows': {
       rows.push(['2 loads', money(l.firstTwoLoads)]);
       if (extra) rows.push([extra + ' extra load' + (extra > 1 ? 's' : '') + ' × $35', '+' + money(l.extraLoad * extra)]);
       details.push('Loads: ' + s.loads);
-      if (s.recurring) { low = high = Math.max(l.firstTwoLoads, low * (1 - p.recurringDiscount)); rows.push(['Biweekly discount (never below $75)', '−10%']); }
+      const repeat = s.laFreq && s.laFreq !== 'once', perWeek = laundryPerWeek(s);
+      if (repeat) { low = high = Math.max(l.firstTwoLoads, low * (1 - p.recurringDiscount)); rows.push(['Repeat pickup saving (never below $75)', '−10%']); }
+      details.push('Frequency: ' + laundryFreqText(s));
+      if (perWeek) {
+        rows.push([perWeek === 7 ? 'Daily pickups' : perWeek + (perWeek > 1 ? ' pickups' : ' pickup') + ' a week', '× ' + perWeek]);
+        rows.push(['Rounded to the nearest $5', '']);
+        return { low: roundTo5(roundTo5(low) * perWeek), high: roundTo5(roundTo5(high) * perWeek), rows, details, recurringApplies: true, unit: 'BBD per week' };
+      }
       rows.push(['Rounded to the nearest $5', '']);
-      return { low: roundTo5(low), high: roundTo5(high), rows, details, recurringApplies: !!s.recurring };
+      return { low: roundTo5(low), high: roundTo5(high), rows, details, recurringApplies: repeat };
     }
     case 'packages': {
       if (s.pkg === 'upkeep') {
@@ -1544,9 +1603,10 @@ const state = {
   sqft: 1500, floors: 1, beds: 3, baths: 2, tier: 'standard', windows: false, windowCount: 6, laundry: false, recurring: false,
   lot: 5000, area: 1000, surfaces: ['Driveway'], patio: 300, hours: 2, loads: 2, load: 'small', km: 10, helpers: 0,
   pkg: 'villa', refreshClean: 'standard', lotBand: 'small', products: 'own',
-  job: 'painting', otherJob: '', tradeJob: '', tileArea: 50, appliances: ['Washing machine'], tasks: ['Curtains and blinds']
+  job: 'painting', otherJob: '', tradeJob: '', tileArea: 50, appliances: ['Washing machine'], tasks: ['Curtains and blinds'],
+  hhFreq: 'once', hhDays: 3, laFreq: 'once', laDays: 3
 };
-const LIMITS = { floors: [1, 3], beds: [1, 8], baths: [1, 7], windowCount: [1, 40], hours: [1, 8], loads: [2, 12] };
+const LIMITS = { floors: [1, 3], beds: [1, 8], baths: [1, 7], windowCount: [1, 40], hours: [1, 8], loads: [2, 12], hhDays: [2, 6], laDays: [2, 6] };
 const RANGES = { sqft: [500, 6000, 50], lot: [1000, 43560, 250], area: [200, 5000, 50], patio: [100, 1500, 25], tileArea: [10, 500, 5] };
 const $ = id => document.getElementById(id);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1574,8 +1634,8 @@ function paintPrice() {
 function refreshUI() {
   const s = state, e = estimate(s), meta = SERVICES[s.service];
   const tot = qItems.length ? quoteTotals() : null;   // several services: show the total of all of them
-  const showLow = tot ? (tot.low || tot.mLow) : e.low, showHigh = tot ? (tot.high || tot.mHigh) : e.high;
-  quoteMode = tot ? !(tot.low || tot.mLow) : !!e.quote;
+  const showLow = tot ? (tot.low || tot.wLow || tot.mLow) : e.low, showHigh = tot ? (tot.high || tot.wHigh || tot.mHigh) : e.high;
+  quoteMode = tot ? !(tot.low || tot.wLow || tot.mLow) : !!e.quote;
   quoteText = tot ? 'Priced after a visit' : e.quoteText || 'Quote after call';
   if (quoteMode) paintPrice();
   const sig = quoteMode ? quoteText : showLow + '-' + showHigh;
@@ -1596,6 +1656,12 @@ function refreshUI() {
   $('tierNote').textContent = PRICING.cleaning.tiers[s.tier].note;
   renderIncluded(s);
   $('windowCountRow').hidden = !s.windows;
+  $('hhFreqBox').hidden = !repeatable(s);
+  $('laDaysRow').hidden = s.laFreq !== 'custom';
+  $('laNote').textContent = laundryPerWeek(s) ? 'Priced per week, with the 10% repeat saving on every pickup.' : s.laFreq === 'biweekly' ? 'Price per pickup, with the 10% repeat saving.' : 'Repeat pickups save 10%.';
+  $('hhDaysRow').hidden = !repeatable(s) || s.hhFreq !== 'custom';
+  $('lbl-hours').textContent = homeHelpDays(s) ? 'Hours per visit' : 'Estimated hours';
+  $('hhNote').textContent = homeHelpDays(s) ? 'Priced per week. Tell us the days and times that suit you when you book.' : 'Not sure how long? Leave it at 2 hours and tell us what you need when you book.';
 
   Object.keys(LIMITS).forEach(k => document.querySelectorAll('.stepper-box[data-key="' + k + '"]').forEach(box => {
     box.querySelector('output').textContent = s[k];
@@ -1624,7 +1690,7 @@ function refreshUI() {
   $('priceUnit').innerHTML = quoteMode ? 'Free visit<br>no obligation' : (e.unit || meta.unit);
   if (tot && qItems.length > 1) {
     $('book').textContent = 'Book ' + qItems.length + ' Services';
-    $('priceUnit').innerHTML = quoteMode ? 'Free visit<br>no obligation' : tot.low ? 'BBD total<br>' + qItems.length + ' services' : 'BBD per month';
+    $('priceUnit').innerHTML = quoteMode ? 'Free visit<br>no obligation' : tot.low ? 'BBD total<br>' + qItems.length + ' services' : tot.wLow ? 'BBD per week' : 'BBD per month';
   }
   renderBasket(tot);
   document.querySelectorAll('[data-pkg]').forEach(el => { el.hidden = !el.dataset.pkg.split(' ').includes(s.pkg); });
@@ -1638,7 +1704,7 @@ function refreshUI() {
   const fine = 'This is an estimate based on the information provided. Final price will be confirmed upon photo review or on-site walkthrough prior to booking.';
   $('fine').textContent = $('fineMobile').textContent = $('dlgFine').textContent =
     quoteMode ? (s.service === 'trades' ? 'We visit, measure up and send a written quote, so you know the full cost before any work starts. A 75% deposit is due before work begins.' : 'We price this job after a short discovery call, so you know the cost before any work starts. Parts and materials are extra, at cost.')
-    : e.high > PRICING.walkthroughOver ? fine + ' Jobs at this level get a quick walkthrough with us first.' : fine;
+    : e.high > PRICING.walkthroughOver && !isWeekly(e) ? fine + ' Jobs at this level get a quick walkthrough with us first.' : fine;
   $('fine').textContent += ' A travel / call-out fee may apply depending on your location. It is shown on your quote.';
 
   const dl = $('breakdown');
@@ -1670,21 +1736,23 @@ const snapState = () => JSON.parse(JSON.stringify(state));
 const quoteStates = () => qItems.length ? qItems.map((it, i) => i === qActive ? state : it) : [state];
 const itemLabel = st => (st.service === 'trades' || st.service === 'repairs') ? PRICING.repairs[st.job].name : serviceLabel(st);
 const isMonthly = e => /month/.test(e.unit || '');
+const isWeekly = e => /week/.test(e.unit || '');
 const rangeText = (a, b) => a === b ? money(a) : money(a) + ' – ' + money(b);
 function quoteTotals() {
-  const t = { low: 0, high: 0, mLow: 0, mHigh: 0, visits: 0, list: [] };
+  const t = { low: 0, high: 0, wLow: 0, wHigh: 0, mLow: 0, mHigh: 0, visits: 0, list: [] };
   quoteStates().forEach(st => {
     const e = estimate(st);
     t.list.push({ st, e });
     if (e.quote) t.visits++;
     else if (isMonthly(e)) { t.mLow += e.low; t.mHigh += e.high; }
+    else if (isWeekly(e)) { t.wLow += e.low; t.wHigh += e.high; }
     else { t.low += e.low; t.high += e.high; }
   });
   return t;
 }
 function itemPrice(e) {
   if (e.quote) return e.quoteText || 'Quote after call';
-  return rangeText(e.low, e.high) + (isMonthly(e) ? '/mo' : '');
+  return rangeText(e.low, e.high) + (isMonthly(e) ? '/mo' : isWeekly(e) ? '/wk' : '');
 }
 function renderBasket(tot) {
   const box = $('basket'), ul = $('basketList');
@@ -1710,14 +1778,15 @@ function renderBasket(tot) {
   });
   if (qPicking) { const li = document.createElement('li'); li.className = 'wait'; const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = (tot.list.length + 1) + '. Pick a service above…'; li.append(nm); ul.appendChild(li); }
   const more = [];
-  if (tot.low && tot.mLow) more.push('Plus ' + rangeText(tot.mLow, tot.mHigh) + ' per month for your package');
-  if (tot.visits && (tot.low || tot.mLow)) more.push('Plus ' + tot.visits + (tot.visits > 1 ? ' jobs' : ' job') + ' priced after a free visit or call');
+  if (tot.low && tot.wLow) more.push('Plus ' + rangeText(tot.wLow, tot.wHigh) + ' per week for home help');
+  if ((tot.low || tot.wLow) && tot.mLow) more.push('Plus ' + rangeText(tot.mLow, tot.mHigh) + ' per month for your package');
+  if (tot.visits && (tot.low || tot.wLow || tot.mLow)) more.push('Plus ' + tot.visits + (tot.visits > 1 ? ' jobs' : ' job') + ' priced after a free visit or call');
   $('basketMore').textContent = more.join('. ') + (more.length ? '.' : '');
   $('basketMore').hidden = !more.length;
 }
 // Put the radios, ticks and text boxes back in step with "state" after loading a saved service
 function syncInputs() {
-  ['service', 'tier', 'products', 'load', 'pkg', 'lotBand', 'refreshClean', 'job'].forEach(n => {
+  ['service', 'tier', 'products', 'load', 'pkg', 'lotBand', 'refreshClean', 'job', 'hhFreq', 'laFreq'].forEach(n => {
     const r = document.querySelector('input[name="' + n + '"][value="' + state[n] + '"]'); if (r) r.checked = true;
   });
   [['surf', 'surfaces'], ['appl', 'appliances'], ['task', 'tasks']].forEach(([n, k]) => {
@@ -1831,6 +1900,8 @@ document.querySelectorAll('input[name="products"]').forEach(r => r.addEventListe
 document.querySelectorAll('input[name="load"]').forEach(r => r.addEventListener('change', () => { state.load = r.value; update(true); }));
 document.querySelectorAll('input[name="pkg"]').forEach(r => r.addEventListener('change', () => { state.pkg = r.value; update(true); }));
 document.querySelectorAll('input[name="lotBand"]').forEach(r => r.addEventListener('change', () => { state.lotBand = r.value; update(true); }));
+document.querySelectorAll('input[name="laFreq"]').forEach(r => r.addEventListener('change', () => { state.laFreq = r.value; update(true); }));
+document.querySelectorAll('input[name="hhFreq"]').forEach(r => r.addEventListener('change', () => { state.hhFreq = r.value; update(false); }));
 document.querySelectorAll('input[name="refreshClean"]').forEach(r => r.addEventListener('change', () => { state.refreshClean = r.value; update(true); }));
 $('otherJob').addEventListener('input', e => { state.otherJob = e.target.value; });
 $('tradeJob').addEventListener('input', e => { state.tradeJob = e.target.value; });
@@ -1939,7 +2010,7 @@ Object.keys(checks).forEach(id => $(id).addEventListener('input', () => {
 }));
 
 // Quote-after-visit jobs and large jobs book a visit or call first, not the job itself
-function visitFirst(st, e) { return !!e.quote || e.high > PRICING.walkthroughOver; }
+function visitFirst(st, e) { return !!e.quote || (e.high > PRICING.walkthroughOver && !isWeekly(e)); }
 
 // A short reference so a booking can be matched to its job card, e.g. 246-1108-K7
 let jobRef = '';
@@ -2009,6 +2080,7 @@ const bbd = (a, b) => 'BBD ' + (a === b ? money(a) : money(a) + ' - ' + money(b)
 function totalText(t) {
   const parts = [];
   if (t.low) parts.push(bbd(t.low, t.high));
+  if (t.wLow) parts.push((parts.length ? 'plus ' : '') + bbd(t.wLow, t.wHigh) + ' per week');
   if (t.mLow) parts.push((parts.length ? 'plus ' : '') + bbd(t.mLow, t.mHigh) + ' per month');
   if (t.visits) parts.push((parts.length ? 'plus ' : '') + t.visits + (t.visits > 1 ? ' jobs' : ' job') + ' priced after a visit');
   return 'Total estimate: ' + parts.join(' ');
@@ -2109,7 +2181,7 @@ form.addEventListener('submit', e => {
   const text = bookingMessage(Object.fromEntries(new FormData(form)));
   const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
   const sts = quoteStates(), ests = sts.map(estimate);
-  const big = ests.some(x => x.high > PRICING.walkthroughOver);
+  const big = ests.some(x => x.high > PRICING.walkthroughOver && !isWeekly(x));
   const photos = [...new Set(sts.map(st => SERVICES[st.service].photos).filter(Boolean))];
   $('waLink').href = url;
   $('waText').textContent = text;

@@ -229,7 +229,7 @@ function payLine(estimate, f) {
   if (!nums.length) return withExtras('Pay: to be confirmed');
   // Pay is a single figure: a share of the lowest price in the estimate
   const pay = round5(nums[0] * share(payKind(f || {})));
-  const per = /month/i.test(estimate) ? ' per month' : '';
+  const per = /month/i.test(estimate) ? ' per month' : /week/i.test(estimate) ? ' per week' : '';
   if (!extras.length) return 'Pay: ' + money(pay) + per;
   const total = extras.reduce((t, [n]) => t + n, pay);
   return 'Pay: ' + money(pay) + per + ' + ' + extraText + ' = ' + money(total);
