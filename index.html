@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>House Cleaning, Painting, Repairs &amp; Trades in Barbados | 246 Home Care</title>
-<meta name="description" content="Home services and trades across Barbados: painting, electrical, plumbing, tiling, carpentry and building, plus house cleaning, landscaping, pressure washing, laundry and truck trips. Build your home in 3D, see your price, book on WhatsApp.">
+<meta name="description" content="Home services and trades across Barbados: painting, electrical, plumbing, tiling, carpentry and building, light and Christmas light installation, plus AC servicing, house cleaning, mobile car wash, landscaping, pressure washing, laundry and truck trips. Build your home in 3D, see your price, book on WhatsApp.">
 <meta name="theme-color" content="#00267F">
 <link rel="canonical" href="https://246homecare.com/">
 <meta property="og:type" content="website">
@@ -515,6 +515,16 @@ dialog .chips { margin-top: 4px; }
 .trades-strip { margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--ultra); }
 .trades-strip b { display: inline-block; padding: 2px 8px; margin: 2px 0; border-radius: 999px; background: var(--gold); color: var(--ultra); font-weight: 800; }
 html.dusk .trades-strip { color: #fff; text-shadow: 0 2px 10px rgba(0,10,40,.45); }
+.xmas { pointer-events: auto; position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; padding: 9px 14px 9px 12px; border-radius: 14px; background: #B3122E; color: #fff; font-weight: 700; font-size: 14px; line-height: 1.3; text-decoration: none; box-shadow: 0 8px 22px rgba(120,0,20,.35); border: 2px solid var(--gold); cursor: pointer; }
+.xmas:hover, .xmas:focus-visible { background: #C8183A; }
+.xmas b { color: var(--gold); }
+.xmas .bulbs { display: inline-flex; gap: 4px; flex: none; }
+.xmas .bulbs i { width: 9px; height: 12px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; display: block; animation: twinkle 1.6s ease-in-out infinite; }
+.xmas .bulbs i:nth-child(1) { background: #FFC726; } .xmas .bulbs i:nth-child(2) { background: #3DDC84; animation-delay: .4s; }
+.xmas .bulbs i:nth-child(3) { background: #5EC8FF; animation-delay: .8s; } .xmas .bulbs i:nth-child(4) { background: #FF8FA3; animation-delay: 1.2s; }
+@keyframes twinkle { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .xmas .bulbs i { animation: none; } }
+.tier-card .hot { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: #B3122E; color: #fff; font-size: 10px; font-weight: 800; vertical-align: 2px; }
 .svc-new .svc-card { position: relative; }
 .svc-new .svc-card::after { content: "NEW"; position: absolute; top: -7px; right: -4px; padding: 1px 6px; border-radius: 999px; background: var(--coral); color: #fff; font: 800 10px/1.4 var(--body); letter-spacing: .04em; }
 
@@ -809,6 +819,7 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
   .logo-text span { display: none; }
   .trades-strip { margin-top: 6px; font-size: 11px; line-height: 1.7; }
   .trades-strip b { padding: 1px 6px; }
+  .xmas { font-size: 12px; padding: 7px 10px; margin-top: 6px; }
 }
 @media (max-width: 375px) {
   .logo-text { display: none; }
@@ -852,7 +863,8 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
     </div>
     <h1>Cleaning, repairs &amp; trades. <em>Islandwide.</em></h1>
     <p class="lede">Build your house and see your cleaning or yard price in seconds. Painting, plumbing and other trades get a free site visit and a written quote.</p>
-    <p class="trades-strip">Now booking: <b>Painting</b> · <b>Electrical</b> · <b>Plumbing</b> · <b>Tiling</b> · <b>Carpentry &amp; Building</b></p>
+    <p class="trades-strip">Now booking: <b>Painting</b> · <b>Electrical</b> · <b>Plumbing</b> · <b>Tiling</b> · <b>Carpentry &amp; Building</b> · <b>Light installation</b></p>
+    <a class="xmas" id="xmas" href="?service=trades&amp;job=lights" hidden><span class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><b>Christmas lights, put up for you.</b> Roof lines, windows, trees and gardens. Free site visit &rarr;</span></a>
   </header>
 
   <div class="quick" role="group" aria-label="Contact 246 Home Care">
@@ -897,6 +909,7 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
         <label class="svc"><input type="radio" name="service" value="patio"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 5 0 0 1 18 0z"/><path d="M12 10v10M8 20h8"/></svg></i><b>Patio Cleaning</b></span></label>
         <label class="svc"><input type="radio" name="service" value="repairs"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="15.5" cy="8.5" r="3.5"/><path d="M13 11l-8 8"/></svg></i><b>Repairs &amp; Home Help</b></span></label>
         <label class="svc"><input type="radio" name="service" value="dogs"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16" rx="4.6" ry="3.8"/><circle cx="6" cy="10.5" r="2"/><circle cx="18" cy="10.5" r="2"/><circle cx="9.2" cy="6.5" r="2"/><circle cx="14.8" cy="6.5" r="2"/></svg></i><b>Dog Walking</b></span></label>
+        <label class="svc"><input type="radio" name="service" value="car"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-3l2.2-5h13.6L21 13v3z"/><path d="M5 16v3m14-3v3"/><circle cx="7.5" cy="13" r=".6"/><circle cx="16.5" cy="13" r=".6"/></svg></i><b>Car Wash &amp; Detailing</b></span></label>
         <label class="svc"><input type="radio" name="service" value="laundry"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 7h16l-2 13H6z"/><circle cx="12" cy="13" r="2.6"/></svg></i><b>Laundry Pickup</b></span></label>
         <label class="svc"><input type="radio" name="service" value="truck"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.8" fill="currentColor"/><circle cx="17" cy="18" r="1.8" fill="currentColor"/></svg></i><b>Truck &amp; Freight</b></span></label>
         <label class="svc"><input type="radio" name="service" value="packages"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></i><b>Packages</b></span></label>
@@ -964,6 +977,7 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
         <label class="tier"><input type="radio" name="job" value="plumbing"><span class="tier-card"><b>Plumbing</b><small>Leaks to new lines</small></span></label>
         <label class="tier"><input type="radio" name="job" value="tiling"><span class="tier-card"><b>Tiling</b><small>Floors &amp; walls</small></span></label>
         <label class="tier"><input type="radio" name="job" value="carpentry"><span class="tier-card"><b>Carpentry &amp; Building</b><small>Doors, cupboards, builds</small></span></label>
+        <label class="tier"><input type="radio" name="job" value="lights"><span class="tier-card"><b>Light installation <span class="hot" data-xmas hidden>Christmas</span></b><small>Indoor, outdoor &amp; Christmas</small></span></label>
       </div>
       <p class="tier-note" id="tradeNote"></p>
     </fieldset>
@@ -972,6 +986,7 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
       <legend class="label">Type of job</legend>
       <div class="jobs" style="margin-top:9px">
         <label class="tier"><input type="radio" name="job" value="appliances"><span class="tier-card"><b>Appliances</b><small>Quote after call</small></span></label>
+        <label class="tier"><input type="radio" name="job" value="ac"><span class="tier-card"><b>AC servicing</b><small>$120&ndash;160 a unit</small></span></label>
         <label class="tier"><input type="radio" name="job" value="homehelp"><span class="tier-card"><b>Home help</b><small>$35&ndash;50/hr</small></span></label>
         <label class="tier"><input type="radio" name="job" value="handyman"><span class="tier-card"><b>Handyman</b><small>Quote after call</small></span></label>
         <label class="tier"><input type="radio" name="job" value="other"><span class="tier-card"><b>Something else</b><small>Quote after call</small></span></label>
@@ -979,6 +994,16 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
       <p class="tier-note" id="jobNote"></p>
     </fieldset>
     <div class="group" data-for="repairs trades">
+      <div class="single-stepper" data-job="ac"><span class="label" id="lbl-acUnits">Number of AC units</span>
+        <div class="stepper-box" data-key="acUnits" role="group" aria-labelledby="lbl-acUnits"><button type="button" data-d="-1" aria-label="Fewer units">&minus;</button><output>1</output><button type="button" data-d="1" aria-label="More units">+</button></div></div>
+      <p class="svc-note" data-job="ac">Price per unit for a full service. Gas top-ups and repairs are priced on the day, before any extra work.</p>
+      <div class="chips" role="group" aria-label="Lights to install" data-job="lights">
+        <label class="chip"><input type="checkbox" name="lightKind" value="Christmas lights" checked><span>Christmas lights</span></label>
+        <label class="chip"><input type="checkbox" name="lightKind" value="Take-down in January"><span>Take them down in January</span></label>
+        <label class="chip"><input type="checkbox" name="lightKind" value="Indoor light fittings"><span>Indoor fittings</span></label>
+        <label class="chip"><input type="checkbox" name="lightKind" value="Outdoor and security lights"><span>Outdoor &amp; security</span></label>
+        <label class="chip"><input type="checkbox" name="lightKind" value="Ceiling fans"><span>Ceiling fans</span></label>
+      </div>
       <div class="single-stepper" data-job="homehelp"><span class="label" id="lbl-hours">Estimated hours</span>
         <div class="stepper-box" data-key="hours" role="group" aria-labelledby="lbl-hours"><button type="button" data-d="-1" aria-label="Fewer hours">&minus;</button><output>2</output><button type="button" data-d="1" aria-label="More hours">+</button></div></div>
       <div data-job="tiling">
@@ -1013,7 +1038,7 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
           <div class="stepper-box" data-key="hhDays" role="group" aria-labelledby="lbl-hhDays"><button type="button" data-d="-1" aria-label="Fewer days">&minus;</button><output>3</output><button type="button" data-d="1" aria-label="More days">+</button></div></div>
       </div></div>
       <p class="svc-note" data-job="homehelp" id="hhNote">Not sure how long? Leave it at 2 hours and tell us what you need when you book.</p>
-      <div class="other-job" data-job="painting electrical plumbing tiling carpentry">
+      <div class="other-job" data-job="painting electrical plumbing tiling carpentry lights">
         <label class="label" for="tradeJob">Tell us about the job (optional)</label>
         <textarea id="tradeJob" rows="3" placeholder="e.g. Paint 3 bedrooms and the living room, replace 2 exterior doors, add outdoor lights"></textarea>
       </div>
@@ -1021,8 +1046,25 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
         <label class="label" for="otherJob">What do you need done?</label>
         <textarea id="otherJob" rows="3" placeholder="e.g. Fix a fence, mount a TV, put up shelves"></textarea>
       </div>
-      <p class="svc-note" data-job="painting electrical plumbing tiling carpentry">Book a free site visit. We look at the job, measure up and send you a written quote before any work starts. Materials are priced in your quote.</p>
+      <p class="svc-note" data-job="painting electrical plumbing tiling carpentry lights">Book a free site visit. We look at the job, measure up and send you a written quote before any work starts. Materials are priced in your quote.</p>
       <p class="svc-note" data-job="appliances handyman other">Book a free discovery call. We talk through the job, look at your photos and give you a price before any work starts.</p>
+    </div>
+
+    <div class="group" data-for="car">
+      <span class="label" id="lbl-carPkg">What does it need?</span>
+      <div class="jobs" role="radiogroup" aria-labelledby="lbl-carPkg" style="margin-top:9px">
+        <label class="tier"><input type="radio" name="carPkg" value="exterior"><span class="tier-card"><b>Exterior wash</b><small>$60&ndash;80</small></span></label>
+        <label class="tier"><input type="radio" name="carPkg" value="interior" checked><span class="tier-card"><b>Wash + interior</b><small>$120&ndash;160</small></span></label>
+        <label class="tier"><input type="radio" name="carPkg" value="detail"><span class="tier-card"><b>Full detail</b><small>$250&ndash;350</small></span></label>
+      </div>
+      <span class="label" id="lbl-carSize" style="display:block;margin-top:12px">Vehicle size</span>
+      <div class="chips" role="radiogroup" aria-labelledby="lbl-carSize" style="margin-top:8px">
+        <label class="chip"><input type="radio" name="carSize" value="car" checked><span>Car</span></label>
+        <label class="chip"><input type="radio" name="carSize" value="suv"><span>SUV, van or pickup</span></label>
+      </div>
+      <div class="single-stepper" style="margin-top:12px"><span class="label" id="lbl-cars">Number of vehicles</span>
+        <div class="stepper-box" data-key="cars" role="group" aria-labelledby="lbl-cars"><button type="button" data-d="-1" aria-label="Fewer vehicles">&minus;</button><output>1</output><button type="button" data-d="1" aria-label="More vehicles">+</button></div></div>
+      <p class="svc-note">We come to your home or office. Tell us if there is an outside tap and power point near where the car is parked.</p>
     </div>
 
     <div class="group" data-for="dogs">
@@ -1380,11 +1422,14 @@ const PRICING = {
     plumbing: { name: 'Plumbing', trade: true },
     tiling: { name: 'Tiling', trade: true },
     carpentry: { name: 'Carpentry & building', trade: true },
+    lights: { name: 'Light installation', trade: true },
     appliances: { name: 'Appliance repair' },
+    ac: { name: 'AC servicing', unitLow: 120, unitHigh: 160 },
     homehelp: { name: 'Home help', hourLow: 35, hourHigh: 50 },
     handyman: { name: 'General handyman' },
     other: { name: 'Other job' }
   },
+  car: { exterior: [60, 80], interior: [120, 160], detail: [250, 350], bigExtra: .2 },   // per vehicle; SUV, van or pickup +20%
   laundry: { firstTwoLoads: 75, extraLoad: 35 },     // flat: $75 covers 2 loads, then $35 per extra load
   truck: {
     loads: {                                          // per trip, driver included; small starts at $110, full truck tops out at $220
@@ -1415,7 +1460,9 @@ const JOB_NOTES = {
   plumbing: 'Leaks, taps, toilets, drains, water heaters, pipes and new fixtures.',
   carpentry: 'Doors, cupboards, vanities, shelving, decking, repairs and small building jobs.',
   tiling: 'Floor and wall tiles, bathrooms and kitchens, repairs or new areas. Tell us roughly how big the area is.',
+  lights: 'Christmas lights on roof lines, windows, trees and gardens, plus indoor fittings, outdoor and security lights and ceiling fans.',
   appliances: 'Washing machines, fridges, dryers, stoves and freezers. Pick the ones that need fixing.',
+  ac: 'Split and window units: filters, coils and drain line cleaned and the unit checked. Priced per unit.',
   homehelp: 'Curtains and blinds, moving furniture, errands and furniture assembly. Priced by the hour. Dog walking has its own tab.',
   handyman: 'Fixtures, fittings and small fixes around the house.',
   other: 'Fencing, roofing, mounting a TV and anything else around the home. Describe it and we\'ll call you.'
@@ -1429,13 +1476,15 @@ const SERVICES = {
   patio: { name: 'Patio Cleaning', note: 'Sweep, scrub and wipe down your patio furniture. Priced by patio size.', book: 'Book Patio Cleaning', unit: 'BBD per visit', photos: 'of the patio and furniture' },
   trades: { name: 'Trades & Building', note: 'Painting, electrical, plumbing, tiling, carpentry and building, done by our skilled trades team.', book: 'Book a Free Site Visit', unit: 'BBD plus materials', photos: 'of the area and the work needed' },
   repairs: { name: 'Repairs & Home Help', note: 'Appliances, handyman jobs and help around the house.', book: 'Book This Job', unit: 'BBD plus parts', photos: 'of what needs doing' },
+  car: { name: 'Mobile Car Wash & Detailing', note: 'We come to you: a wash, an interior clean or a full detail at your home or office.', book: 'Book Car Wash', unit: 'BBD per visit', photos: 'of the vehicle, inside and out' },
   dogs: { name: 'Dog Walking', note: 'A walk around your area by someone from our team. $35–50 an hour, one walk or a regular schedule.', book: 'Book Dog Walking', unit: 'BBD per walk', photos: 'of your dog and the gate or door we use' },
   laundry: { name: 'Laundry Pickup & Drop-off', note: 'We collect, wash, dry, fold and bring it back. Two-load minimum.', book: 'Book Laundry Pickup', unit: 'BBD per pickup', photos: null },
   packages: { name: 'Packages', note: 'Bundle your services and save. Priced by number of bedrooms.', book: 'Book This Package', unit: 'BBD', photos: 'of the main rooms and outdoor areas' },
   truck: { name: 'Truck & Freighting', note: 'Furniture, appliances and goods moved across the island. Driver included, from $110 per trip.', book: 'Book This Trip', unit: 'BBD per trip', photos: 'of the items and both locations' }
 };
 const LOAD_NAMES = { small: 'Small load (a few items)', medium: 'Medium load (about a room)', full: 'Full truck' };
-const TRADES = ['painting', 'electrical', 'plumbing', 'tiling', 'carpentry'];
+const TRADES = ['painting', 'electrical', 'plumbing', 'tiling', 'carpentry', 'lights'];
+const CAR_PKGS = { exterior: 'Exterior wash', interior: 'Wash + interior', detail: 'Full detail' };
 const RECURRING = new Set(['cleaning', 'windows', 'landscaping', 'pressure', 'patio']);   // laundry has its own "How often?"
 
 const roundTo5 = n => Math.round(n / 5) * 5;
@@ -1548,6 +1597,13 @@ case 'windows': {
     case 'repairs': {
       const job = p.repairs[s.job];
       details.push('Job type: ' + job.name);
+      if (s.job === 'ac') {
+        const n = s.acUnits;
+        low = job.unitLow * n; high = job.unitHigh * n;
+        rows.push([n + ' unit' + (n > 1 ? 's' : '') + ' × ' + span(job.unitLow, job.unitHigh), span(low, high)]);
+        details.push('AC units: ' + n);
+        break;
+      }
       if (s.job === 'homehelp') {
         const hrs = s.hours + ' hour' + (s.hours > 1 ? 's' : '');
         low = job.hourLow * s.hours; high = job.hourHigh * s.hours;
@@ -1567,11 +1623,21 @@ case 'windows': {
       if (s.job === 'tiling') details.push('Area to tile: about ' + n0(s.tileArea) + ' sq ft');
       if (s.job === 'appliances') details.push('Appliances: ' + (s.appliances.join(', ') || 'Not sure yet'));
       if (s.job === 'other') details.push('Job details: ' + ((s.otherJob || '').trim() || 'To discuss on the call'));
+      if (s.job === 'lights') details.push('Lights: ' + (s.lightKinds.join(', ') || 'To discuss at the site visit'));
       if (job.trade) {
         details.push('Job details: ' + ((s.tradeJob || '').trim() || 'To discuss at the site visit'));
         return { quote: true, quoteText: 'Quote after site visit', low: 0, high: 0, rows: [['Price', 'Written quote after a free site visit'], ['Materials', 'Priced in your quote'], ['Deposit', '75% before work starts']], details, recurringApplies: false };
       }
       return { quote: true, low: 0, high: 0, rows: [['Price', 'Given after a discovery call'], ['Parts and materials', 'At cost']], details, recurringApplies: false };
+    }
+    case 'car': {
+      const c = p.car, [bl, bh] = c[s.carPkg], big = s.carSize === 'suv', k = big ? 1 + c.bigExtra : 1;
+      rows.push([CAR_PKGS[s.carPkg] + ', per vehicle', span(bl, bh)]);
+      if (big) rows.push(['SUV, van or pickup', '+20%']);
+      if (s.cars > 1) rows.push([s.cars + ' vehicles', '× ' + s.cars]);
+      low = bl * k * s.cars; high = bh * k * s.cars;
+      details.push('Wash type: ' + CAR_PKGS[s.carPkg], 'Vehicle size: ' + (big ? 'SUV, van or pickup' : 'Car'), 'Vehicles: ' + s.cars);
+      break;
     }
     case 'dogs': {
       const job = p.repairs.homehelp, len = Number(s.walkLen) || 1, per = dogWalksPerWeek(s);
@@ -1650,9 +1716,10 @@ const state = {
   lot: 5000, area: 1000, surfaces: ['Driveway'], patio: 300, hours: 2, loads: 2, load: 'small', km: 10, helpers: 0,
   pkg: 'villa', refreshClean: 'standard', lotBand: 'small', products: 'own',
   job: 'painting', otherJob: '', tradeJob: '', tileArea: 50, appliances: ['Washing machine'], tasks: ['Curtains and blinds'],
-  hhFreq: 'once', hhDays: 3, laFreq: 'once', laDays: 3, walkLen: 1, dogs: 1, dgFreq: 'once', dgDays: 3
+  hhFreq: 'once', hhDays: 3, laFreq: 'once', laDays: 3, walkLen: 1, dogs: 1, dgFreq: 'once', dgDays: 3,
+  acUnits: 1, lightKinds: ['Christmas lights'], carPkg: 'interior', carSize: 'car', cars: 1
 };
-const LIMITS = { floors: [1, 3], beds: [1, 8], baths: [1, 7], windowCount: [1, 40], hours: [1, 8], loads: [2, 12], hhDays: [2, 6], laDays: [2, 6], dogs: [1, 4], dgDays: [2, 6] };
+const LIMITS = { floors: [1, 3], beds: [1, 8], baths: [1, 7], windowCount: [1, 40], hours: [1, 8], loads: [2, 12], hhDays: [2, 6], laDays: [2, 6], dogs: [1, 4], dgDays: [2, 6], acUnits: [1, 10], cars: [1, 5] };
 const RANGES = { sqft: [500, 6000, 50], lot: [1000, 43560, 250], area: [200, 5000, 50], patio: [100, 1500, 25], tileArea: [10, 500, 5] };
 const $ = id => document.getElementById(id);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1670,7 +1737,7 @@ let quoteMode = false, quoteText = 'Quote after call', lastSig = null;
 const STEP2 = {
   cleaning: 'Tell us about your home', windows: 'Your windows', landscaping: 'Your lot',
   pressure: 'What needs washing', patio: 'Your patio', repairs: 'Tell us about the job', trades: 'Which trade do you need?',
-  laundry: 'Your laundry', dogs: 'Your dog walks', truck: 'What are we moving?', packages: 'Pick your package'
+  laundry: 'Your laundry', dogs: 'Your dog walks', car: 'Your vehicle', truck: 'What are we moving?', packages: 'Pick your package'
 };
 function paintPrice() {
   $('price').textContent = quoteMode ? quoteText : Math.round(shown.low) === Math.round(shown.high) ? money(shown.low) : money(shown.low) + ' – ' + money(shown.high);
@@ -1834,10 +1901,10 @@ function renderBasket(tot) {
 }
 // Put the radios, ticks and text boxes back in step with "state" after loading a saved service
 function syncInputs() {
-  ['service', 'tier', 'products', 'load', 'pkg', 'lotBand', 'refreshClean', 'job', 'hhFreq', 'laFreq', 'dgFreq', 'walkLen'].forEach(n => {
+  ['service', 'tier', 'products', 'load', 'pkg', 'lotBand', 'refreshClean', 'job', 'hhFreq', 'laFreq', 'dgFreq', 'walkLen', 'carPkg', 'carSize'].forEach(n => {
     const r = document.querySelector('input[name="' + n + '"][value="' + state[n] + '"]'); if (r) r.checked = true;
   });
-  [['surf', 'surfaces'], ['appl', 'appliances'], ['task', 'tasks']].forEach(([n, k]) => {
+  [['surf', 'surfaces'], ['appl', 'appliances'], ['task', 'tasks'], ['lightKind', 'lightKinds']].forEach(([n, k]) => {
     document.querySelectorAll('input[name="' + n + '"]').forEach(c => { c.checked = state[k].includes(c.value); });
   });
   $('addWindows').checked = state.windows; $('addLaundry').checked = state.laundry; $('recurring').checked = state.recurring;
@@ -1949,6 +2016,8 @@ document.querySelectorAll('input[name="load"]').forEach(r => r.addEventListener(
 document.querySelectorAll('input[name="pkg"]').forEach(r => r.addEventListener('change', () => { state.pkg = r.value; update(true); }));
 document.querySelectorAll('input[name="lotBand"]').forEach(r => r.addEventListener('change', () => { state.lotBand = r.value; update(true); }));
 document.querySelectorAll('input[name="dgFreq"]').forEach(r => r.addEventListener('change', () => { state.dgFreq = r.value; update(false); }));
+document.querySelectorAll('input[name="carPkg"]').forEach(r => r.addEventListener('change', () => { state.carPkg = r.value; update(true); }));
+document.querySelectorAll('input[name="carSize"]').forEach(r => r.addEventListener('change', () => { state.carSize = r.value; update(true); }));
 document.querySelectorAll('input[name="walkLen"]').forEach(r => r.addEventListener('change', () => { state.walkLen = Number(r.value); update(false); }));
 document.querySelectorAll('input[name="laFreq"]').forEach(r => r.addEventListener('change', () => { state.laFreq = r.value; update(true); }));
 document.querySelectorAll('input[name="hhFreq"]').forEach(r => r.addEventListener('change', () => { state.hhFreq = r.value; update(false); }));
@@ -1987,7 +2056,7 @@ $('otherLink').addEventListener('click', () => {
   setTimeout(() => { $('otherJob').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('otherJob').focus({ preventScroll: true }); }, 50);
 });
 document.querySelectorAll('input[name="job"]').forEach(r => r.addEventListener('change', () => { state.job = r.value; update(true); }));
-[['surf', 'surfaces', false], ['appl', 'appliances', true], ['task', 'tasks', true]].forEach(([name, key, rebuild]) => {
+[['surf', 'surfaces', false], ['appl', 'appliances', true], ['task', 'tasks', true], ['lightKind', 'lightKinds', true]].forEach(([name, key, rebuild]) => {
   document.querySelectorAll('input[name="' + name + '"]').forEach(c => c.addEventListener('change', () => {
     state[key] = [...document.querySelectorAll('input[name="' + name + '"]:checked')].map(x => x.value);
     update(rebuild);
@@ -2374,9 +2443,25 @@ joinForm.addEventListener('submit', e => {
     state.service = sv;
     const r = document.querySelector('input[name="service"][value="' + sv + '"]'); if (r) { r.checked = true; setTimeout(() => r.closest('.svc').scrollIntoView({ inline: 'center', block: 'nearest' }), 60); }
     if (sv === 'trades') setJob(TRADES.includes(jb) ? jb : 'painting');
-    else if (sv === 'repairs') setJob(['appliances', 'homehelp', 'handyman', 'other'].includes(jb) ? jb : 'handyman');
+    else if (sv === 'repairs') setJob(['appliances', 'ac', 'homehelp', 'handyman', 'other'].includes(jb) ? jb : 'handyman');
     if (sv === 'cleaning' && ['standard', 'deep', 'moveout'].includes(tr)) { state.tier = tr; $('tier-' + tr).checked = true; }
   }
+})();
+(() => {
+  const d = new Date(), m = d.getMonth(), day = d.getDate();
+  const season = m === 10 || m === 11 || (m === 0 && day <= 6);
+  document.querySelectorAll('[data-xmas]').forEach(el => { el.hidden = !season; });
+  const x = $('xmas'); if (!x) return;
+  x.hidden = !season;
+  x.addEventListener('click', e => {
+    e.preventDefault();
+    const r = document.querySelector('input[name="service"][value="trades"]');
+    r.checked = true; r.dispatchEvent(new Event('change'));
+    setJob('lights');
+    if (!state.lightKinds.includes('Christmas lights')) state.lightKinds.unshift('Christmas lights');
+    syncInputs(); update(true);
+    setTimeout(() => { const j = document.querySelector('input[name="job"][value="lights"]'); j.closest('.group').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+  });
 })();
 refreshUI();
 paintPrice();
@@ -3022,6 +3107,23 @@ paintPrice();
   truck.rotation.y = -.3;
   moveOut.add(truck);
 
+  /* Car wash: the customer's car on the driveway */
+  const car = new THREE.Group();
+  box(car, 3.2, .7, 1.5, 0, .62, 0, '#2E6FD8');
+  box(car, 1.7, .6, 1.38, -.2, 1.25, 0, '#BFE9FF', false);
+  [[-1.05, .72], [-1.05, -.72], [1.05, .72], [1.05, -.72]].forEach(([x, z]) => {
+    const w = new THREE.Mesh(CYL, mat('#22283A'));
+    w.scale.set(.32, .22, .32);
+    w.rotation.x = Math.PI / 2;
+    w.position.set(x, .32, z);
+    w.castShadow = true;
+    car.add(w);
+  });
+  car.position.set(5.2, 0, 8.1);
+  car.rotation.y = -.3;
+  car.visible = false;
+  scene.add(car);
+
   /* Laundry line */
   const laundry = new THREE.Group();
   scene.add(laundry);
@@ -3468,6 +3570,7 @@ paintPrice();
     const boxCount = svc === 'truck' ? { small: 2, medium: 4, full: 6 }[state.load] : 6;
     moveBoxes.forEach((b, i) => { b.visible = i < boxCount; });
     truck.position.y = -.02 + (svc === 'truck' && !REDUCED ? Math.abs(Math.sin(t * 6)) * .03 : 0);
+    car.visible = svc === 'car';
 
     laundry.visible = fx.laundry > .01;
     laundry.scale.set(1, Math.max(.01, fx.laundry), 1);
@@ -3487,7 +3590,7 @@ paintPrice();
     if (tools.visible) {
       tools.scale.setScalar(Math.max(.01, fx.tools));
       const job = svc === 'repairs' || svc === 'trades' ? state.job : null;
-      ladder.visible = svc === 'windows' || job === 'handyman' || job === 'painting' || job === 'carpentry' || job === 'electrical';
+      ladder.visible = svc === 'windows' || job === 'handyman' || job === 'painting' || job === 'carpentry' || job === 'electrical' || job === 'lights';
       ladder.position.set(W * .28, .1, D / 2 + .75);
       toolbox.visible = !!job && job !== 'homehelp';
       toolbox.position.set(W / 2 + .9, .1, D / 2 + 1.3);
@@ -3624,7 +3727,7 @@ paintPrice();
         px = ax + (bx - ax) * k; pz = az + (bz - az) * k;
         const dir = Math.cos(t * .8) >= 0 ? 1 : -1;
         look = [px + (bx - ax) * dir, pz + (bz - az) * dir]; pose = 'carry'; item = null; walking = !REDUCED;
-      } else if (svc === 'trades' && (job === 'painting' || job === 'electrical')) {
+      } else if (svc === 'trades' && (job === 'painting' || job === 'electrical' || job === 'lights')) {
         px = W * .28 + .9; pz = D / 2 + 1.25; look = [W * .28, D / 2];
         pose = job === 'painting' ? 'wipe' : 'hammer'; item = job === 'painting' ? 'broom' : 'wrench';
       } else if (svc === 'dogs') {
@@ -3633,7 +3736,8 @@ paintPrice();
       } else if (svc === 'repairs' || svc === 'trades') {
         if (job === 'homehelp') { px = W / 2 + 1.7; pz = D / 2 + 2.1; look = [W / 2 + .9, D / 2 + 1.3]; pose = 'hold'; item = 'basket'; }
         else { px = W / 2 + 1.7; pz = D / 2 + 2.1; look = [W / 2 + .9, D / 2 + 1.3]; pose = 'hammer'; item = 'wrench'; }
-      } else if (svc === 'laundry') { pose = 'hold'; item = 'basket'; }
+      } else if (svc === 'car') { px = car.position.x - 1.2; pz = car.position.z + 1.3; look = [car.position.x, car.position.z]; pose = 'wipe'; item = 'cloth'; }
+      else if (svc === 'laundry') { pose = 'hold'; item = 'basket'; }
       else if (svc === 'packages') { pose = 'wave'; item = null; }
       else if (state.tier === 'moveout') { px = W / 2 + 1.6; pz = D / 2 + 2.6; pose = 'carry'; item = null; }
 

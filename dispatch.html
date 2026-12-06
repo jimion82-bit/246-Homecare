@@ -163,7 +163,7 @@ const PRODUCTS_PRICE = { standard: 25, deep: 40, moveout: 40 };
 
 // Lines from the booking that are safe to share with the whole group
 const PUBLIC_KEYS = ['Service', 'Type', 'Home', 'Bedrooms', 'Bathrooms', 'Lot size', 'Surface area', 'Surfaces', 'Patio', 'Windows', 'Floors',
-  'Loads', 'Load', 'Job type', 'Tasks', 'Appliances', 'Area to tile', 'Tiled area', 'Job details', 'Estimated time', 'Extras', 'Clean type', 'Frequency', 'Walk length', 'Dogs'];
+  'Loads', 'Load', 'Job type', 'Tasks', 'Appliances', 'Area to tile', 'Tiled area', 'Job details', 'Estimated time', 'Extras', 'Clean type', 'Frequency', 'Walk length', 'Dogs', 'AC units', 'Lights', 'Wash type', 'Vehicle size', 'Vehicles'];
 // Lines only the chosen contractor sees
 const PRIVATE_KEYS = ['Name', 'Phone', 'Address', 'Pickup address', 'Drop-off address', 'Notes'];
 
@@ -213,9 +213,12 @@ function payExtras(f) {
 }
 /* Which pay rate a job uses */
 function payKind(f) {
-  const s = ((f['Service'] || '') + ' ' + (f['Job type'] || '') + ' ' + (f['Type'] || '')).toLowerCase();
+  // The job type decides it when there is one: "Repairs & Home Help" covers home help AND trade-rate jobs
+  const job = (f['Job type'] || '').toLowerCase();
+  if (job) return /home help/.test(job) ? 'homehelp' : 'trades';
+  const s = ((f['Service'] || '') + ' ' + (f['Type'] || '')).toLowerCase();
   if (/home help|dog walk/.test(s)) return 'homehelp';
-  if (/trade|paint|plumb|electric|til(e|ing)|carpent|build|handyman|repair|appliance/.test(s)) return 'trades';
+  if (/trade|paint|plumb|electric|til(e|ing)|carpent|build|handyman|repair|appliance|light install|ac servic/.test(s)) return 'trades';
   return 'cleaning';
 }
 function payLine(estimate, f) {
