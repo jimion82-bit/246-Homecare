@@ -74,6 +74,22 @@ select { width: 100%; padding: 11px 12px; border: 2px solid var(--line); border-
 
 <main>
   <section>
+    <details id="ratesBox">
+      <summary style="cursor:pointer;font-weight:700;color:var(--ultra)">Pay rates (for you only)</summary>
+      <p class="note">Each job card shows the worker one pay figure: these percentages of the lowest price in the estimate, plus their share of the products and travel fees. Change any number and every card uses it straight away.</p>
+      <div class="grid2" id="rateFields">
+        <div><label class="lbl" for="rate-cleaning">Cleaning and other home services %</label><input type="number" id="rate-cleaning" data-rate="cleaning" min="0" max="100" step="1" inputmode="numeric"><span class="note">Cleaning, windows, landscaping, pressure washing, patio, laundry, truck, packages</span></div>
+        <div><label class="lbl" for="rate-homehelp">Home help %</label><input type="number" id="rate-homehelp" data-rate="homehelp" min="0" max="100" step="1" inputmode="numeric"></div>
+        <div><label class="lbl" for="rate-trades">Trades and repairs %</label><input type="number" id="rate-trades" data-rate="trades" min="0" max="100" step="1" inputmode="numeric"><span class="note">Painting, electrical, plumbing, tiling, carpentry, handyman, appliances</span></div>
+        <div><label class="lbl" for="rate-products">Products fee share %</label><input type="number" id="rate-products" data-rate="products" min="0" max="100" step="1" inputmode="numeric"><span class="note">When the worker brings the kit</span></div>
+        <div><label class="lbl" for="rate-travel">Travel fee share %</label><input type="number" id="rate-travel" data-rate="travel" min="0" max="100" step="1" inputmode="numeric"><span class="note">When the worker drives their own vehicle</span></div>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="ghost" id="ratesReset" type="button">Back to standard rates</button></div>
+      <p class="note" id="ratesNote"></p>
+    </details>
+  </section>
+
+  <section>
     <h2>Customer not using the website?</h2>
     <p class="note" style="margin-top:0">Send them this form on WhatsApp. When they send it back filled in, paste their reply below or into the invoice maker. It reads the same way as a website booking.</p>
     <details><summary style="cursor:pointer;font-weight:700;color:var(--ultra)">See the form</summary><pre class="card" id="clientForm" style="white-space:pre-wrap;font:inherit;margin:8px 0"></pre></details>
@@ -132,13 +148,18 @@ select { width: 100%; padding: 11px 12px; border: 2px solid var(--line); border-
 </main>
 
 <script>
-/* Contractor pay as a share of the lowest price in the customer estimate. Change this one number to change every job card. */
-const PAYOUT_SHARE = 0.65;
+/* Contractor pay as a share of the lowest price in the customer estimate (James 2026-12-06).
+   These are the standard rates. James can change them in "Pay rates" at the top of the page; his numbers are kept in this browser. */
+const DEFAULT_RATES = { cleaning: 50, homehelp: 50, trades: 60, products: 60, travel: 60 };
+const RATES_KEY = '246-pay-rates-v1';
+let RATES = Object.assign({}, DEFAULT_RATES);
+try { Object.assign(RATES, JSON.parse(localStorage.getItem(RATES_KEY)) || {}); } catch (e) { /* storage off: standard rates */ }
+const share = k => Math.min(100, Math.max(0, Number(RATES[k]) || 0)) / 100;
 /* Cleaning products: what the customer pays, and the worker's share when they bring the kit */
 const PRODUCTS_PRICE = { standard: 25, deep: 40, moveout: 40 };
-const PRODUCTS_TO_WORKER = 0.75;
+
 /* Share of the travel / call-out fee the worker gets when they drive their own vehicle */
-const TRAVEL_TO_WORKER = 0.75;
+
 
 // Lines from the booking that are safe to share with the whole group
 const PUBLIC_KEYS = ['Service', 'Type', 'Home', 'Bedrooms', 'Bathrooms', 'Lot size', 'Surface area', 'Surfaces', 'Patio', 'Windows', 'Floors',
@@ -185,10 +206,17 @@ function cleanKey(f) {
 /* Extra pay on top of the job: products when they bring the kit, travel when they drive */
 function payExtras(f) {
   const out = [];
-  if ($('products').value === 'Bring ours') out.push([PRODUCTS_PRICE[cleanKey(f)] * PRODUCTS_TO_WORKER, 'products']);
+  if ($('products').value === 'Bring ours') out.push([PRODUCTS_PRICE[cleanKey(f)] * share('products'), 'products']);
   const travel = Number($('travelFee').value) || 0;
-  if ($('ownVehicle').checked && travel > 0) out.push([travel * TRAVEL_TO_WORKER, 'travel']);
+  if ($('ownVehicle').checked && travel > 0) out.push([travel * share('travel'), 'travel']);
   return out;
+}
+/* Which pay rate a job uses */
+function payKind(f) {
+  const s = ((f['Service'] || '') + ' ' + (f['Job type'] || '') + ' ' + (f['Type'] || '')).toLowerCase();
+  if (/home help/.test(s)) return 'homehelp';
+  if (/trade|paint|plumb|electric|til(e|ing)|carpent|build|handyman|repair|appliance/.test(s)) return 'trades';
+  return 'cleaning';
 }
 function payLine(estimate, f) {
   const extras = payExtras(f || {});
@@ -200,7 +228,7 @@ function payLine(estimate, f) {
   const nums = (estimate.match(/\$[\d,]+/g) || []).map(v => Number(v.replace(/[$,]/g, '')));
   if (!nums.length) return withExtras('Pay: to be confirmed');
   // Pay is a single figure: a share of the lowest price in the estimate
-  const pay = round5(nums[0] * PAYOUT_SHARE);
+  const pay = round5(nums[0] * share(payKind(f || {})));
   const per = /month/i.test(estimate) ? ' per month' : '';
   if (!extras.length) return 'Pay: ' + money(pay) + per;
   const total = extras.reduce((t, [n]) => t + n, pay);
@@ -348,6 +376,27 @@ const CLIENT_FORM = "Hi! Thanks for choosing 246 Home Care 🏠\nTo book without
 $('clientForm').textContent = CLIENT_FORM;
 $('shareForm').href = 'https://wa.me/?text=' + encodeURIComponent(CLIENT_FORM);
 $('copyForm').addEventListener('click', e => copy(CLIENT_FORM, e.currentTarget, 'Copy client form'));
+/* Pay rates box */
+function showRates() {
+  document.querySelectorAll('[data-rate]').forEach(i => { if (document.activeElement !== i) i.value = RATES[i.dataset.rate]; });
+  const changed = Object.keys(DEFAULT_RATES).some(k => Number(RATES[k]) !== DEFAULT_RATES[k]);
+  $('ratesNote').textContent = changed
+    ? 'Using your own rates, saved on this phone or computer only. Change them on each device you use, or tap Back to standard rates.'
+    : 'Standard rates: cleaning 50%, home help 50%, trades 60%, products 60%, travel 60%.';
+}
+document.querySelectorAll('[data-rate]').forEach(i => i.addEventListener('input', () => {
+  const v = Number(i.value);
+  if (i.value === '' || isNaN(v) || v < 0 || v > 100) return;
+  RATES[i.dataset.rate] = v;
+  try { localStorage.setItem(RATES_KEY, JSON.stringify(RATES)); } catch (e) { /* not saved, still used now */ }
+  showRates(); build();
+}));
+$('ratesReset').addEventListener('click', () => {
+  RATES = Object.assign({}, DEFAULT_RATES);
+  try { localStorage.removeItem(RATES_KEY); } catch (e) { /* nothing saved */ }
+  showRates(); build();
+});
+showRates();
 $('paste').addEventListener('input', () => { jobIndex = 0; productsFromBooking(parse(jobText())); build(); });
 ['prevJob', 'nextJob'].forEach(id => $(id).addEventListener('click', () => {
   jobIndex = Math.max(0, jobIndex + (id === 'nextJob' ? 1 : -1));

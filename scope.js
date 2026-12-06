@@ -95,10 +95,8 @@
   /* Money rules (James set 2026-12-05) */
   const FEES = {
     productsPrice: { standard: 25, deep: 40, moveout: 40 },  // customer pays this when we bring the products
-    productsToWorker: 0.75,   // worker who brings the kit gets 75% of the products fee
-    travelToWorker: 0.75,     // worker who drives their own vehicle gets 75% of the travel / call-out fee (James 2026-12-05)
-    handling: 0.15,           // on materials we buy for trade jobs
-    payoutShare: 0.65         // job pay: 65% of the lowest estimate (same as dispatch.html)
+    handling: 0.15            // on materials we buy for trade jobs
+    // Worker pay rates live only in dispatch.html (James 2026-12-06: not shown in the team guide)
   };
 
   /* Helpers */
