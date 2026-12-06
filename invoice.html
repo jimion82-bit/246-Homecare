@@ -571,6 +571,28 @@ function render() {
 }
 
 /* ---------- Paste to prefill ---------- */
+/* Several services in one website booking: "1) Service: ..." blocks, each with its own Estimate */
+function serviceBlocks(raw) {
+  const blocks = []; let cur = null;
+  raw.split(/\r?\n/).forEach(line => {
+    const m = line.match(/^\s*\d+\)\s*Service:\s*(.+)$/);
+    if (m) { cur = { service: m[1].trim(), lines: {} }; blocks.push(cur); return; }
+    if (!cur || !line.trim() || /^\s*Total estimate:/i.test(line)) { cur = null; return; }
+    const kv = line.match(/^\s*([A-Za-z][A-Za-z \-\/]+?):\s*(.+)$/);
+    if (kv && !(kv[1].trim() in cur.lines)) cur.lines[kv[1].trim()] = kv[2].trim();
+  });
+  return blocks;
+}
+function blockLine(b) {
+  const L = b.lines, bits = [];
+  if (L['Job type']) bits.push(L['Job type']);
+  if (L['Bedrooms']) bits.push(L['Bedrooms'] + ' bed');
+  if (L['Bathrooms']) bits.push(L['Bathrooms'] + ' bath');
+  if (!L['Bedrooms'] && L['Home']) bits.push(L['Home']);
+  if (L['Estimated time']) bits.push(L['Estimated time']);
+  const est = L['Estimate'] || '', low = (est.match(/\$([\d,]+)/) || [])[1];
+  return [b.service + (bits.length ? ' (' + bits.join(', ') + ')' : ''), 1, low ? low.replace(/,/g, '') : ''];
+}
 function prefill() {
   const raw = $('paste').value;
   if (!raw.trim()) { $('pasteNote').textContent = 'Nothing you paste leaves this page.'; return; }
@@ -583,10 +605,24 @@ function prefill() {
   const addr = f['Address'] || f['Pickup address'];
   if (addr) set('address', addr + (f['Parish'] && !addr.includes(f['Parish']) ? ', ' + f['Parish'] : ''), 'address');
   // Start the first line with the booked service if the items are still empty
-  const first = document.querySelector('#items .item:not(.item-head) .i-desc');
-  if (f['Service'] && first && !first.value) { first.value = f['Service']; filled.push('first line'); }
-  // Pick the job type and clean type from the booking
-  const svc = ((f['Service'] || '') + ' ' + (f['Clean type'] || '') + ' ' + (f['Type'] || '')).toLowerCase();
+  const blocks = serviceBlocks(raw);
+  const rows = [...document.querySelectorAll('#items .item:not(.item-head)')];
+  const itemsEmpty = rows.every(r => !r.querySelector('.i-desc').value.trim() && !r.querySelector('.i-price').value);
+  if (blocks.length > 1) {
+    if (itemsEmpty) {
+      rows.forEach(r => r.remove());
+      blocks.forEach(b => addItem(...blockLine(b)));
+      filled.push(blocks.length + ' services as separate lines (check each price)');
+    }
+  } else {
+    const first = document.querySelector('#items .item:not(.item-head) .i-desc');
+    if (f['Service'] && first && !first.value) { first.value = f['Service']; filled.push('first line'); }
+  }
+  // Pick the job type and clean type from the booking (several services: the first cleaning one decides)
+  const cleanBlock = blocks.find(b => /clean|refresh|villa/i.test(b.service + ' ' + (b.lines['Clean type'] || '')));
+  const svc = (blocks.length > 1
+    ? (cleanBlock ? cleanBlock.service + ' ' + (cleanBlock.lines['Clean type'] || '') : blocks.map(b => b.service + ' ' + (b.lines['Job type'] || '')).join(' '))
+    : (f['Service'] || '') + ' ' + (f['Clean type'] || '') + ' ' + (f['Type'] || '')).toLowerCase();
   if (/clean|refresh|villa/.test(svc)) {
     pick('jobType', 'cleaning');
     $('productsTier').value = /move/.test(svc) ? 'moveout' : /deep/.test(svc) ? 'deep' : 'standard';

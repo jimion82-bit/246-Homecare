@@ -106,6 +106,12 @@ select { width: 100%; padding: 11px 12px; border: 2px solid var(--line); border-
 
   <section>
     <h2><span class="step">2</span>Post the job card to the group</h2>
+    <div class="row" id="jobSwitch" hidden style="align-items:center">
+      <button class="ghost" id="prevJob" type="button" aria-label="Previous job">‹ Prev</button>
+      <b id="jobOf" style="flex:1;text-align:center"></b>
+      <button class="ghost" id="nextJob" type="button" aria-label="Next job">Next ›</button>
+    </div>
+    <p class="note" id="jobSwitchNote" hidden>This booking has several services. Each one is its own job (ref ending -1, -2 …), so different team members can take them. Post each card.</p>
     <div class="card empty" id="card">The job card appears here. It never includes the customer's name, phone number or address.</div>
     <div class="row">
       <button class="primary" id="copyCard" type="button">Copy job card</button>
@@ -189,6 +195,7 @@ function payLine(estimate, f) {
   const extraText = extras.map(([n, what]) => money(n) + ' ' + what).join(' + ');
   const withExtras = t => extras.length ? t + ', plus ' + extraText : t;
   if (!estimate) return withExtras('Pay: to be confirmed');
+  if (/site visit/i.test(estimate)) return withExtras('Pay: agreed after the site visit');
   if (/call|walkthrough/i.test(estimate)) return withExtras('Pay: agreed after the discovery call or walkthrough');
   const nums = (estimate.match(/\$[\d,]+/g) || []).map(v => Number(v.replace(/[$,]/g, '')));
   if (!nums.length) return withExtras('Pay: to be confirmed');
@@ -230,8 +237,40 @@ function supplyLines() {
 
 let current = { card: '', confirm: '' };
 
+/* Several services in one booking: the website numbers them "1) Service: ...", "2) Service: ...".
+   Split them into one job each. Each job keeps the shared lines (care notes, parish, name, notes...)
+   and gets its own ref: 246-1206-K7-1, 246-1206-K7-2 ... */
+let jobIndex = 0;
+function splitJobs(text) {
+  const lines = text.split(/\r?\n/), blocks = [], shared = [];
+  let cur = null;
+  lines.forEach(line => {
+    const m = line.match(/^\s*(\d+)\)\s*(Service:.*)$/);
+    if (m) { cur = [m[2]]; blocks.push(cur); return; }
+    if (cur && line.trim() && !/^\s*Total estimate:/i.test(line)) { cur.push(line); return; }
+    cur = null;
+    if (/^\s*(Services|Total estimate):/i.test(line)) return;
+    shared.push(line);
+  });
+  if (blocks.length < 2) return [text];
+  const refLine = shared.find(l => /^\s*Job ref:/i.test(l)), ref = refLine ? refLine.split(':').slice(1).join(':').trim() : '';
+  const rest = shared.filter(l => !/^\s*Job ref:/i.test(l));
+  return blocks.map((b, i) => [ref ? 'Job ref: ' + ref + '-' + (i + 1) : ''].concat(b, rest).join('\n'));
+}
+function jobText() {
+  const all = splitJobs($('paste').value);
+  if (jobIndex >= all.length) jobIndex = 0;
+  const sw = all.length > 1;
+  $('jobSwitch').hidden = $('jobSwitchNote').hidden = !sw;
+  if (sw) {
+    $('jobOf').textContent = 'Job ' + (jobIndex + 1) + ' of ' + all.length;
+    $('prevJob').disabled = jobIndex === 0; $('nextJob').disabled = jobIndex === all.length - 1;
+  }
+  return all[jobIndex];
+}
+
 function build() {
-  const raw = $('paste').value, f = parse(raw);
+  const raw = $('paste').value, f = parse(jobText());
   const warn = $('warn');
   if (!raw.trim()) {
     $('card').textContent = 'The job card appears here. It never includes the customer’s name, phone number or address.';
@@ -268,7 +307,7 @@ function build() {
 }
 
 function buildConfirm(f) {
-  f = f || parse($('paste').value);
+  f = f || parse(jobText());
   const who = $('who').value.trim();
   if (!who || !$('paste').value.trim()) {
     $('confirm').textContent = 'Type a name to build the private message with the customer’s details.';
@@ -309,7 +348,11 @@ const CLIENT_FORM = "Hi! Thanks for choosing 246 Home Care 🏠\nTo book without
 $('clientForm').textContent = CLIENT_FORM;
 $('shareForm').href = 'https://wa.me/?text=' + encodeURIComponent(CLIENT_FORM);
 $('copyForm').addEventListener('click', e => copy(CLIENT_FORM, e.currentTarget, 'Copy client form'));
-$('paste').addEventListener('input', () => { productsFromBooking(parse($('paste').value)); build(); });
+$('paste').addEventListener('input', () => { jobIndex = 0; productsFromBooking(parse(jobText())); build(); });
+['prevJob', 'nextJob'].forEach(id => $(id).addEventListener('click', () => {
+  jobIndex = Math.max(0, jobIndex + (id === 'nextJob' ? 1 : -1));
+  $('products').value = ''; productsFromBooking(parse(jobText())); $('who').value = ''; build();
+}));
 $('withNotes').addEventListener('change', build);
 ['products', 'materials', 'ownVehicle'].forEach(id => $(id).addEventListener('change', build));
 $('travelFee').addEventListener('input', build);
