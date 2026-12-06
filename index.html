@@ -896,6 +896,7 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
         <label class="svc"><input type="radio" name="service" value="pressure"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c4 5 6 8.2 6 11a6 6 0 0 1-12 0c0-2.8 2-6 6-11z"/></svg></i><b>Pressure Washing</b></span></label>
         <label class="svc"><input type="radio" name="service" value="patio"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 5 0 0 1 18 0z"/><path d="M12 10v10M8 20h8"/></svg></i><b>Patio Cleaning</b></span></label>
         <label class="svc"><input type="radio" name="service" value="repairs"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="15.5" cy="8.5" r="3.5"/><path d="M13 11l-8 8"/></svg></i><b>Repairs &amp; Home Help</b></span></label>
+        <label class="svc"><input type="radio" name="service" value="dogs"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16" rx="4.6" ry="3.8"/><circle cx="6" cy="10.5" r="2"/><circle cx="18" cy="10.5" r="2"/><circle cx="9.2" cy="6.5" r="2"/><circle cx="14.8" cy="6.5" r="2"/></svg></i><b>Dog Walking</b></span></label>
         <label class="svc"><input type="radio" name="service" value="laundry"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 7h16l-2 13H6z"/><circle cx="12" cy="13" r="2.6"/></svg></i><b>Laundry Pickup</b></span></label>
         <label class="svc"><input type="radio" name="service" value="truck"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.8" fill="currentColor"/><circle cx="17" cy="18" r="1.8" fill="currentColor"/></svg></i><b>Truck &amp; Freight</b></span></label>
         <label class="svc"><input type="radio" name="service" value="packages"><span class="svc-card"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></i><b>Packages</b></span></label>
@@ -997,7 +998,6 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
       <div class="chips" role="group" aria-label="Home help tasks" data-job="homehelp">
         <label class="chip"><input type="checkbox" name="task" value="Curtains and blinds" checked><span>Curtains &amp; blinds</span></label>
         <label class="chip"><input type="checkbox" name="task" value="Moving furniture"><span>Moving furniture</span></label>
-        <label class="chip"><input type="checkbox" name="task" value="Dog walking"><span>Dog walking</span></label>
         <label class="chip"><input type="checkbox" name="task" value="Errands"><span>Errands</span></label>
         <label class="chip"><input type="checkbox" name="task" value="Furniture assembly"><span>Furniture assembly</span></label>
       </div>
@@ -1023,6 +1023,30 @@ dialog::backdrop { background: rgba(0,26,92,.62); backdrop-filter: blur(4px); }
       </div>
       <p class="svc-note" data-job="painting electrical plumbing tiling carpentry">Book a free site visit. We look at the job, measure up and send you a written quote before any work starts. Materials are priced in your quote.</p>
       <p class="svc-note" data-job="appliances handyman other">Book a free discovery call. We talk through the job, look at your photos and give you a price before any work starts.</p>
+    </div>
+
+    <div class="group" data-for="dogs">
+      <span class="label" id="lbl-walkLen">How long is each walk?</span>
+      <div class="chips" role="radiogroup" aria-labelledby="lbl-walkLen" style="margin-top:8px">
+        <label class="chip"><input type="radio" name="walkLen" value="0.5"><span>30 minutes</span></label>
+        <label class="chip"><input type="radio" name="walkLen" value="1" checked><span>1 hour</span></label>
+        <label class="chip"><input type="radio" name="walkLen" value="1.5"><span>1&frac12; hours</span></label>
+        <label class="chip"><input type="radio" name="walkLen" value="2"><span>2 hours</span></label>
+      </div>
+      <div class="single-stepper" style="margin-top:12px"><span class="label" id="lbl-dogs">Number of dogs</span>
+        <div class="stepper-box" data-key="dogs" role="group" aria-labelledby="lbl-dogs"><button type="button" data-d="-1" aria-label="Fewer dogs">&minus;</button><output>1</output><button type="button" data-d="1" aria-label="More dogs">+</button></div></div>
+      <div class="hh-freq">
+        <span class="label" id="lbl-dgFreq">How often?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="lbl-dgFreq">
+          <label class="chip"><input type="radio" name="dgFreq" value="once" checked><span>One walk</span></label>
+          <label class="chip"><input type="radio" name="dgFreq" value="weekly"><span>Weekly</span></label>
+          <label class="chip"><input type="radio" name="dgFreq" value="daily"><span>Daily</span></label>
+          <label class="chip"><input type="radio" name="dgFreq" value="custom"><span>Choose days a week</span></label>
+        </div>
+        <div class="single-stepper" id="dgDaysRow" hidden><span class="label" id="lbl-dgDays">Days a week</span>
+          <div class="stepper-box" data-key="dgDays" role="group" aria-labelledby="lbl-dgDays"><button type="button" data-d="-1" aria-label="Fewer days">&minus;</button><output>3</output><button type="button" data-d="1" aria-label="More days">+</button></div></div>
+        <p class="svc-note" id="dgNote">Tell us the days and times that suit you when you book.</p>
+      </div>
     </div>
 
     <div class="group" data-for="laundry">
@@ -1392,7 +1416,7 @@ const JOB_NOTES = {
   carpentry: 'Doors, cupboards, vanities, shelving, decking, repairs and small building jobs.',
   tiling: 'Floor and wall tiles, bathrooms and kitchens, repairs or new areas. Tell us roughly how big the area is.',
   appliances: 'Washing machines, fridges, dryers, stoves and freezers. Pick the ones that need fixing.',
-  homehelp: 'Curtains and blinds, moving furniture, dog walking and errands. Priced by the hour.',
+  homehelp: 'Curtains and blinds, moving furniture, errands and furniture assembly. Priced by the hour. Dog walking has its own tab.',
   handyman: 'Fixtures, fittings and small fixes around the house.',
   other: 'Fencing, roofing, mounting a TV and anything else around the home. Describe it and we\'ll call you.'
 };
@@ -1405,6 +1429,7 @@ const SERVICES = {
   patio: { name: 'Patio Cleaning', note: 'Sweep, scrub and wipe down your patio furniture. Priced by patio size.', book: 'Book Patio Cleaning', unit: 'BBD per visit', photos: 'of the patio and furniture' },
   trades: { name: 'Trades & Building', note: 'Painting, electrical, plumbing, tiling, carpentry and building, done by our skilled trades team.', book: 'Book a Free Site Visit', unit: 'BBD plus materials', photos: 'of the area and the work needed' },
   repairs: { name: 'Repairs & Home Help', note: 'Appliances, handyman jobs and help around the house.', book: 'Book This Job', unit: 'BBD plus parts', photos: 'of what needs doing' },
+  dogs: { name: 'Dog Walking', note: 'A walk around your area by someone from our team. $35–50 an hour, one walk or a regular schedule.', book: 'Book Dog Walking', unit: 'BBD per walk', photos: 'of your dog and the gate or door we use' },
   laundry: { name: 'Laundry Pickup & Drop-off', note: 'We collect, wash, dry, fold and bring it back. Two-load minimum.', book: 'Book Laundry Pickup', unit: 'BBD per pickup', photos: null },
   packages: { name: 'Packages', note: 'Bundle your services and save. Priced by number of bedrooms.', book: 'Book This Package', unit: 'BBD', photos: 'of the main rooms and outdoor areas' },
   truck: { name: 'Truck & Freighting', note: 'Furniture, appliances and goods moved across the island. Driver included, from $110 per trip.', book: 'Book This Trip', unit: 'BBD per trip', photos: 'of the items and both locations' }
@@ -1422,6 +1447,13 @@ const cap = w => w[0].toUpperCase() + w.slice(1);
 const recurringAllowed = s => RECURRING.has(s.service) && !(s.service === 'cleaning' && s.tier === 'moveout');
 const sizeFactor = (size, anchor) => PRICING.sizeFixedShare + PRICING.sizeScaledShare * (size / anchor);
 
+/* Dog walks on a schedule */
+function dogWalksPerWeek(s) { return { weekly: 1, daily: 7, custom: s.dgDays }[s.dgFreq] || 0; }
+function dogFreqText(s) {
+  const n = dogWalksPerWeek(s);
+  if (!n) return 'One walk';
+  return n === 7 ? 'Daily (7 walks a week)' : n === 1 ? 'Weekly (1 walk a week)' : n + ' walks a week';
+}
 /* Laundry on a schedule */
 function laundryPerWeek(s) { return { weekly: 1, daily: 7, custom: s.laDays }[s.laFreq] || 0; }
 function laundryFreqText(s) {
@@ -1430,8 +1462,8 @@ function laundryFreqText(s) {
   if (!n) return 'One pickup';
   return n === 7 ? 'Daily (7 pickups a week)' : n === 1 ? 'Weekly (1 pickup a week)' : n + ' pickups a week';
 }
-/* Home help on a schedule: only dog walking and errands repeat */
-const repeatable = s => s.tasks.includes('Dog walking') || s.tasks.includes('Errands');
+/* Home help on a schedule: only errands repeat (dog walking has its own tab) */
+const repeatable = s => s.tasks.includes('Errands');
 function homeHelpDays(s) {
   if (s.job !== 'homehelp' || !repeatable(s)) return 0;
   return { once: 0, weekly: 1, daily: 7, custom: s.hhDays }[s.hhFreq] || 0;
@@ -1520,7 +1552,7 @@ case 'windows': {
         const hrs = s.hours + ' hour' + (s.hours > 1 ? 's' : '');
         low = job.hourLow * s.hours; high = job.hourHigh * s.hours;
         const days = homeHelpDays(s);
-        if (days) {   // dog walking / errands on a schedule: priced per week
+        if (days) {   // errands on a schedule: priced per week
           rows.push([hrs + ' a visit × ' + span(job.hourLow, job.hourHigh), span(low, high)]);
           rows.push([freqText(s), '× ' + days]);
           details.push('Estimated time: ' + hrs + ' per visit', 'Frequency: ' + freqText(s), 'Tasks: ' + (s.tasks.join(', ') || 'To discuss'));
@@ -1540,6 +1572,20 @@ case 'windows': {
         return { quote: true, quoteText: 'Quote after site visit', low: 0, high: 0, rows: [['Price', 'Written quote after a free site visit'], ['Materials', 'Priced in your quote'], ['Deposit', '75% before work starts']], details, recurringApplies: false };
       }
       return { quote: true, low: 0, high: 0, rows: [['Price', 'Given after a discovery call'], ['Parts and materials', 'At cost']], details, recurringApplies: false };
+    }
+    case 'dogs': {
+      const job = p.repairs.homehelp, len = Number(s.walkLen) || 1, per = dogWalksPerWeek(s);
+      const lenText = len === .5 ? '30 minutes' : len === 1 ? '1 hour' : len + ' hours';
+      low = job.hourLow * len; high = job.hourHigh * len;
+      rows.push([lenText + ' × ' + span(job.hourLow, job.hourHigh) + ' an hour', span(low, high)]);
+      details.push('Walk length: ' + lenText, 'Dogs: ' + s.dogs, 'Frequency: ' + dogFreqText(s));
+      if (per) {
+        rows.push([per === 7 ? 'Daily walks' : per + (per > 1 ? ' walks' : ' walk') + ' a week', '× ' + per]);
+        rows.push(['Rounded to the nearest $5', '']);
+        return { low: roundTo5(low * per), high: roundTo5(high * per), rows, details, recurringApplies: false, unit: 'BBD per week' };
+      }
+      rows.push(['Rounded to the nearest $5', '']);
+      return { low: roundTo5(low), high: roundTo5(high), rows, details, recurringApplies: false };
     }
     case 'laundry': {
       const l = p.laundry, extra = Math.max(0, s.loads - 2);
@@ -1604,9 +1650,9 @@ const state = {
   lot: 5000, area: 1000, surfaces: ['Driveway'], patio: 300, hours: 2, loads: 2, load: 'small', km: 10, helpers: 0,
   pkg: 'villa', refreshClean: 'standard', lotBand: 'small', products: 'own',
   job: 'painting', otherJob: '', tradeJob: '', tileArea: 50, appliances: ['Washing machine'], tasks: ['Curtains and blinds'],
-  hhFreq: 'once', hhDays: 3, laFreq: 'once', laDays: 3
+  hhFreq: 'once', hhDays: 3, laFreq: 'once', laDays: 3, walkLen: 1, dogs: 1, dgFreq: 'once', dgDays: 3
 };
-const LIMITS = { floors: [1, 3], beds: [1, 8], baths: [1, 7], windowCount: [1, 40], hours: [1, 8], loads: [2, 12], hhDays: [2, 6], laDays: [2, 6] };
+const LIMITS = { floors: [1, 3], beds: [1, 8], baths: [1, 7], windowCount: [1, 40], hours: [1, 8], loads: [2, 12], hhDays: [2, 6], laDays: [2, 6], dogs: [1, 4], dgDays: [2, 6] };
 const RANGES = { sqft: [500, 6000, 50], lot: [1000, 43560, 250], area: [200, 5000, 50], patio: [100, 1500, 25], tileArea: [10, 500, 5] };
 const $ = id => document.getElementById(id);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1624,7 +1670,7 @@ let quoteMode = false, quoteText = 'Quote after call', lastSig = null;
 const STEP2 = {
   cleaning: 'Tell us about your home', windows: 'Your windows', landscaping: 'Your lot',
   pressure: 'What needs washing', patio: 'Your patio', repairs: 'Tell us about the job', trades: 'Which trade do you need?',
-  laundry: 'Your laundry', truck: 'What are we moving?', packages: 'Pick your package'
+  laundry: 'Your laundry', dogs: 'Your dog walks', truck: 'What are we moving?', packages: 'Pick your package'
 };
 function paintPrice() {
   $('price').textContent = quoteMode ? quoteText : Math.round(shown.low) === Math.round(shown.high) ? money(shown.low) : money(shown.low) + ' – ' + money(shown.high);
@@ -1658,6 +1704,8 @@ function refreshUI() {
   $('windowCountRow').hidden = !s.windows;
   $('hhFreqBox').hidden = !repeatable(s);
   $('laDaysRow').hidden = s.laFreq !== 'custom';
+  $('dgDaysRow').hidden = s.dgFreq !== 'custom';
+  $('dgNote').textContent = dogWalksPerWeek(s) ? 'Priced per week. Tell us the days and times that suit you when you book.' : 'Tell us the day and time that suits you when you book.';
   $('laNote').textContent = laundryPerWeek(s) ? 'Priced per week, with the 10% repeat saving on every pickup.' : s.laFreq === 'biweekly' ? 'Price per pickup, with the 10% repeat saving.' : 'Repeat pickups save 10%.';
   $('hhDaysRow').hidden = !repeatable(s) || s.hhFreq !== 'custom';
   $('lbl-hours').textContent = homeHelpDays(s) ? 'Hours per visit' : 'Estimated hours';
@@ -1786,7 +1834,7 @@ function renderBasket(tot) {
 }
 // Put the radios, ticks and text boxes back in step with "state" after loading a saved service
 function syncInputs() {
-  ['service', 'tier', 'products', 'load', 'pkg', 'lotBand', 'refreshClean', 'job', 'hhFreq', 'laFreq'].forEach(n => {
+  ['service', 'tier', 'products', 'load', 'pkg', 'lotBand', 'refreshClean', 'job', 'hhFreq', 'laFreq', 'dgFreq', 'walkLen'].forEach(n => {
     const r = document.querySelector('input[name="' + n + '"][value="' + state[n] + '"]'); if (r) r.checked = true;
   });
   [['surf', 'surfaces'], ['appl', 'appliances'], ['task', 'tasks']].forEach(([n, k]) => {
@@ -1900,6 +1948,8 @@ document.querySelectorAll('input[name="products"]').forEach(r => r.addEventListe
 document.querySelectorAll('input[name="load"]').forEach(r => r.addEventListener('change', () => { state.load = r.value; update(true); }));
 document.querySelectorAll('input[name="pkg"]').forEach(r => r.addEventListener('change', () => { state.pkg = r.value; update(true); }));
 document.querySelectorAll('input[name="lotBand"]').forEach(r => r.addEventListener('change', () => { state.lotBand = r.value; update(true); }));
+document.querySelectorAll('input[name="dgFreq"]').forEach(r => r.addEventListener('change', () => { state.dgFreq = r.value; update(false); }));
+document.querySelectorAll('input[name="walkLen"]').forEach(r => r.addEventListener('change', () => { state.walkLen = Number(r.value); update(false); }));
 document.querySelectorAll('input[name="laFreq"]').forEach(r => r.addEventListener('change', () => { state.laFreq = r.value; update(true); }));
 document.querySelectorAll('input[name="hhFreq"]').forEach(r => r.addEventListener('change', () => { state.hhFreq = r.value; update(false); }));
 document.querySelectorAll('input[name="refreshClean"]').forEach(r => r.addEventListener('change', () => { state.refreshClean = r.value; update(true); }));
@@ -3282,7 +3332,7 @@ paintPrice();
       move: (clean && tier === 'moveout') || svc === 'truck' ? 1 : 0,
       laundry: (clean && state.laundry) || svc === 'laundry' || (svc === 'packages' && (state.pkg === 'villa' || state.pkg === 'lite')) ? 1 : 0,
       gleam: (clean && state.windows) || svc === 'windows' || svc === 'packages' ? 1 : 0,
-      tools: svc === 'windows' || svc === 'repairs' || svc === 'trades' ? 1 : 0,
+      tools: svc === 'windows' || svc === 'repairs' || svc === 'trades' || svc === 'dogs' ? 1 : 0,
       lawn: svc === 'landscaping' || (svc === 'packages' && state.pkg === 'upkeep') ? 1 : 0,
       wash: svc === 'pressure' || (svc === 'packages' && state.pkg === 'refresh') ? 1 : 0,
       patio: svc === 'patio' ? 1 : 0,
@@ -3464,7 +3514,7 @@ paintPrice();
       fridge.visible = ap.includes('Fridge') || ap.includes('Freezer');
       stove.visible = ap.includes('Stove or oven');
 
-      dog.visible = job === 'homehelp';
+      dog.visible = svc === 'dogs';
       if (dog.visible) {
         const da = REDUCED ? 1 : t * .35, dr = Math.max(W, D) / 2 + 2.6;
         dog.position.set(Math.cos(da) * dr, 0, Math.sin(da) * dr);
@@ -3577,11 +3627,12 @@ paintPrice();
       } else if (svc === 'trades' && (job === 'painting' || job === 'electrical')) {
         px = W * .28 + .9; pz = D / 2 + 1.25; look = [W * .28, D / 2];
         pose = job === 'painting' ? 'wipe' : 'hammer'; item = job === 'painting' ? 'broom' : 'wrench';
+      } else if (svc === 'dogs') {
+        const da = (REDUCED ? 1 : t * .35) - .5, dr = Math.max(W, D) / 2 + 2.6;
+        px = Math.cos(da) * dr; pz = Math.sin(da) * dr; look = [dog.position.x, dog.position.z]; pose = 'walk'; item = null; walking = !REDUCED;
       } else if (svc === 'repairs' || svc === 'trades') {
-        if (job === 'homehelp') {
-          const da = (REDUCED ? 1 : t * .35) - .5, dr = Math.max(W, D) / 2 + 2.6;
-          px = Math.cos(da) * dr; pz = Math.sin(da) * dr; look = [dog.position.x, dog.position.z]; pose = 'walk'; item = null; walking = !REDUCED;
-        } else { px = W / 2 + 1.7; pz = D / 2 + 2.1; look = [W / 2 + .9, D / 2 + 1.3]; pose = 'hammer'; item = 'wrench'; }
+        if (job === 'homehelp') { px = W / 2 + 1.7; pz = D / 2 + 2.1; look = [W / 2 + .9, D / 2 + 1.3]; pose = 'hold'; item = 'basket'; }
+        else { px = W / 2 + 1.7; pz = D / 2 + 2.1; look = [W / 2 + .9, D / 2 + 1.3]; pose = 'hammer'; item = 'wrench'; }
       } else if (svc === 'laundry') { pose = 'hold'; item = 'basket'; }
       else if (svc === 'packages') { pose = 'wave'; item = null; }
       else if (state.tier === 'moveout') { px = W / 2 + 1.6; pz = D / 2 + 2.6; pose = 'carry'; item = null; }

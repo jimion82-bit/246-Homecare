@@ -79,7 +79,7 @@ select { width: 100%; padding: 11px 12px; border: 2px solid var(--line); border-
       <p class="note">Each job card shows the worker one pay figure: these percentages of the lowest price in the estimate, plus their share of the products and travel fees. Change any number and every card uses it straight away.</p>
       <div class="grid2" id="rateFields">
         <div><label class="lbl" for="rate-cleaning">Cleaning and other home services %</label><input type="number" id="rate-cleaning" data-rate="cleaning" min="0" max="100" step="1" inputmode="numeric"><span class="note">Cleaning, windows, landscaping, pressure washing, patio, laundry, truck, packages</span></div>
-        <div><label class="lbl" for="rate-homehelp">Home help %</label><input type="number" id="rate-homehelp" data-rate="homehelp" min="0" max="100" step="1" inputmode="numeric"></div>
+        <div><label class="lbl" for="rate-homehelp">Home help and dog walking %</label><input type="number" id="rate-homehelp" data-rate="homehelp" min="0" max="100" step="1" inputmode="numeric"></div>
         <div><label class="lbl" for="rate-trades">Trades and repairs %</label><input type="number" id="rate-trades" data-rate="trades" min="0" max="100" step="1" inputmode="numeric"><span class="note">Painting, electrical, plumbing, tiling, carpentry, handyman, appliances</span></div>
         <div><label class="lbl" for="rate-products">Products fee share %</label><input type="number" id="rate-products" data-rate="products" min="0" max="100" step="1" inputmode="numeric"><span class="note">When the worker brings the kit</span></div>
         <div><label class="lbl" for="rate-travel">Travel fee share %</label><input type="number" id="rate-travel" data-rate="travel" min="0" max="100" step="1" inputmode="numeric"><span class="note">When the worker drives their own vehicle</span></div>
@@ -163,7 +163,7 @@ const PRODUCTS_PRICE = { standard: 25, deep: 40, moveout: 40 };
 
 // Lines from the booking that are safe to share with the whole group
 const PUBLIC_KEYS = ['Service', 'Type', 'Home', 'Bedrooms', 'Bathrooms', 'Lot size', 'Surface area', 'Surfaces', 'Patio', 'Windows', 'Floors',
-  'Loads', 'Load', 'Job type', 'Tasks', 'Appliances', 'Area to tile', 'Tiled area', 'Job details', 'Estimated time', 'Extras', 'Clean type', 'Frequency'];
+  'Loads', 'Load', 'Job type', 'Tasks', 'Appliances', 'Area to tile', 'Tiled area', 'Job details', 'Estimated time', 'Extras', 'Clean type', 'Frequency', 'Walk length', 'Dogs'];
 // Lines only the chosen contractor sees
 const PRIVATE_KEYS = ['Name', 'Phone', 'Address', 'Pickup address', 'Drop-off address', 'Notes'];
 
@@ -214,7 +214,7 @@ function payExtras(f) {
 /* Which pay rate a job uses */
 function payKind(f) {
   const s = ((f['Service'] || '') + ' ' + (f['Job type'] || '') + ' ' + (f['Type'] || '')).toLowerCase();
-  if (/home help/.test(s)) return 'homehelp';
+  if (/home help|dog walk/.test(s)) return 'homehelp';
   if (/trade|paint|plumb|electric|til(e|ing)|carpent|build|handyman|repair|appliance/.test(s)) return 'trades';
   return 'cleaning';
 }
